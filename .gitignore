@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Model weights
+models/
+*.task
+*.pt
+*.pth
+*.onnx
+
+# Input videos and generated outputs
+data/
+outputs/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Frontend
+node_modules/
+dist/
+.vite/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Hiring assignment document
+AI_Engineer_Hiring_Assignment.pdf
