@@ -1,0 +1,284 @@
+skill_name: squat_assessment
+version: "1.1"
+
+source:
+  file: AI_Engineer_Hiring_Assignment.pdf
+  reference_page_offset: 3
+  scope: Low-bar back squat
+
+outcomes:
+  - meets
+  - does_not_meet
+  - cannot_assess
+
+criteria:
+
+  - id: squat_depth
+    name: Squat depth
+    reference_pages: [2, 15]
+
+    standard: >
+      The hip crease must descend below the top
+      of the patella at the bottom of the squat.
+
+    evidence:
+      - biomechanics.bottom_metrics.depth_proxy_px
+      - quality.bottom_landmarks.hip
+      - quality.bottom_landmarks.knee
+
+    assessment_mode: proxy_only
+
+    limitation: >
+      MediaPipe joint centres do not precisely locate
+      the hip crease or top of the patella.
+
+    feedback: >
+      Verify depth using a clear side-view recording
+      showing the relevant anatomical landmarks.
+
+
+  - id: vertical_bar_path
+    name: Vertical bar path
+    reference_pages: [6, 7]
+
+    standard: >
+      A vertical barbell trajectory is mechanically
+      efficient when working against gravity.
+
+    evidence:
+      - barbell.horizontal_range_px
+      - barbell.descent_vertical_px
+      - barbell.coverage
+
+    assessment_mode: proxy_only
+
+    limitation: >
+      Plate centre is a proxy for the barbell axis.
+      Camera alignment is not validated and the source
+      does not define a numerical displacement tolerance.
+
+    feedback: >
+      Review horizontal movement during descent
+      and ascent using the trajectory overlay.
+
+
+  - id: midfoot_alignment
+    name: Midfoot alignment
+    reference_pages: [8, 9, 10, 11]
+
+    standard: >
+      A heavily loaded barbell should remain balanced
+      over the midfoot. Lighter loads may allow the
+      barbell to be forward of the midfoot.
+
+    evidence:
+      - barbell.midfoot_rmse_px
+      - barbell.max_abs_midfoot_offset_px
+      - barbell.midfoot_coverage
+
+    assessment_mode: proxy_only
+
+    limitation: >
+      Barbell load and combined centre of mass are
+      unknown. Midfoot and bar position are estimated
+      from projected image coordinates.
+
+    feedback: >
+      Review the projected bar path relative to
+      the midfoot throughout the repetition.
+
+
+  - id: back_angle
+    name: Back angle
+    reference_pages: [9, 22, 35]
+
+    standard: >
+      The torso should incline appropriately for the
+      low-bar squat while maintaining balance and
+      supporting effective hip drive.
+
+    evidence:
+      - biomechanics.min_back_angle
+      - biomechanics.bottom_metrics.back_angle
+      - temporal.torso.minimum
+      - temporal.torso.maximum
+      - temporal.torso.std
+      - temporal.torso.early_ascent_change_deg
+      - temporal.torso.coverage
+
+    assessment_mode: proxy_only
+
+    limitation: >
+      Appropriate torso inclination depends on body
+      proportions and bar placement. Torso angle variation
+      during ascent is expected and does not independently
+      establish instability. No universal angle threshold
+      is established.
+
+    feedback: >
+      Review changes in torso inclination during early
+      ascent and throughout the repetition rather than
+      targeting a fixed numerical angle.
+
+
+  - id: hip_drive
+    name: Hip drive
+    reference_pages: [22, 23, 35]
+
+    standard: >
+      Drive the hips upward out of the bottom rather
+      than initiating ascent by lifting the chest alone.
+
+    evidence:
+      - temporal.hip_drive.hip_rise_px
+      - temporal.hip_drive.shoulder_rise_px
+      - temporal.hip_drive.relative_rise_px
+      - temporal.hip_drive.hip_horizontal_delta_px
+      - temporal.hip_drive.paired_coverage
+      - temporal.hip_drive.bottom_frame
+      - temporal.hip_drive.early_ascent_frame
+      - temporal.hip_drive.early_ascent_time
+
+    assessment_mode: proxy_only
+
+    limitation: >
+      Hip and shoulder displacement is estimated from
+      projected 2D landmarks during the first 25 percent
+      of ascent. Relative displacement alone does not
+      establish correct hip drive.
+
+    feedback: >
+      Review the coordination of hip and shoulder
+      movement during early ascent, paying attention
+      to upward hip movement and torso inclination.
+
+
+  - id: foot_contact
+    name: Foot contact
+    reference_pages: [22]
+
+    standard: >
+      Maintain flat foot contact with the floor.
+
+    evidence:
+      - temporal.foot.baseline_relative_heel_px
+      - temporal.foot.peak_relative_heel_change_px
+      - temporal.foot.peak_frame
+      - temporal.foot.peak_time
+      - temporal.foot.heel_coverage
+      - temporal.foot.inclination_deg.minimum
+      - temporal.foot.inclination_deg.maximum
+
+    assessment_mode: proxy_only
+
+    limitation: >
+      Relative heel elevation is calculated from heel
+      and toe landmarks. Changes may reflect foot
+      movement, landmark estimation errors or camera
+      perspective rather than actual loss of floor contact.
+
+    feedback: >
+      Review the foot position at the timestamp of
+      maximum relative heel elevation and verify
+      whether the heel remains in contact with the floor.
+
+
+  - id: knee_alignment
+    name: Knee alignment
+    reference_pages: [19, 20, 35]
+
+    standard: >
+      Knees should track in the direction of the feet.
+
+    evidence: []
+
+    assessment_mode: unavailable
+
+    limitation: >
+      Side-view measurements cannot reliably
+      establish lateral knee alignment.
+
+    feedback: >
+      Use a front or oblique recording to
+      inspect knee tracking.
+
+
+  - id: stance
+    name: Stance
+    reference_pages: [14, 19, 20]
+
+    standard: >
+      Use an appropriate stance width and outward
+      foot orientation for the low-bar squat.
+
+    evidence: []
+
+    assessment_mode: unavailable
+
+    limitation: >
+      Stance width and toe orientation cannot
+      be reliably measured from the current view.
+
+    feedback: >
+      Review stance using a front-view recording.
+
+
+  - id: eye_gaze
+    name: Eye gaze
+    reference_pages: [23, 24, 25, 26]
+
+    standard: >
+      Maintain the downward gaze recommended
+      for the low-bar squat.
+
+    evidence: []
+
+    assessment_mode: unavailable
+
+    limitation: >
+      Facial landmarks do not establish the
+      actual direction of eye gaze.
+
+    feedback: >
+      Verify gaze direction from a suitable recording.
+
+
+  - id: bar_placement
+    name: Bar placement
+    reference_pages: [13, 29, 30]
+
+    standard: >
+      Position the bar below the spine of the
+      scapula in the low-bar back squat.
+
+    evidence: []
+
+    assessment_mode: unavailable
+
+    limitation: >
+      The required scapular anatomy is not
+      represented by the extracted landmarks.
+
+    feedback: >
+      Inspect bar placement using a clear
+      view of the upper back.
+
+
+  - id: rack_height
+    name: Rack height
+    reference_pages: [26, 27]
+
+    standard: >
+      Set the rack height to allow the lifter
+      to receive the bar in the correct position.
+
+    evidence: []
+
+    assessment_mode: unavailable
+
+    limitation: >
+      Rack setup and unracking have not been assessed.
+
+    feedback: >
+      Include the setup and unracking sequence
+      in the recording.

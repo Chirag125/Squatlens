@@ -3,3 +3,6 @@ opencv-contrib-python
 numpy
 scipy
 matplotlib
+PyYAML
+PyMuPDF
+sentence-transformers
