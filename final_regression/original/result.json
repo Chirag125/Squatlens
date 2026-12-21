@@ -1,0 +1,3631 @@
+{
+  "schema_version": "1.0",
+  "job_id": "5c0283703a064e67b25a70967a756089",
+  "status": "completed",
+  "video": {
+    "fps": 30.0,
+    "frame_count": 239,
+    "width": 608,
+    "height": 1080,
+    "duration": 7.966666666666667,
+    "size_bytes": 965372,
+    "processed_frame_count": 236,
+    "decoded_duration": 7.866666666666666
+  },
+  "configuration": {
+    "tracking_mode": "hybrid",
+    "retrieval_mode": "hybrid",
+    "visual_requested": false
+  },
+  "summary": {
+    "repetition_count": 2,
+    "verdict_distribution": {
+      "cannot_assess": 22
+    },
+    "selected_side": "left",
+    "tracking_counts": {
+      "detected": 23,
+      "tracked": 212,
+      "unavailable": 1
+    }
+  },
+  "repetitions": [
+    {
+      "rep_id": 1,
+      "timing": {
+        "start_frame": 17,
+        "bottom_frame": 59,
+        "end_frame": 98,
+        "start_time": 0.567,
+        "bottom_time": 1.967,
+        "end_time": 3.267,
+        "duration": 2.7,
+        "descent_duration": 1.4000000000000001,
+        "ascent_duration": 1.2999999999999998
+      },
+      "biomechanics": {
+        "min_knee_angle": 58.96729877601264,
+        "min_hip_angle": 62.571393676512386,
+        "min_back_angle": 54.29855588998984,
+        "raw_min_knee_angle": 57.75513694044068,
+        "raw_min_hip_angle": 59.76952021108079,
+        "raw_min_back_angle": 52.58392658483206,
+        "bottom_metrics": {
+          "knee_angle": 58.96729877601264,
+          "hip_angle": 62.571393676512386,
+          "back_angle": 54.47755333385042,
+          "depth_proxy_px": -19.104339893047687,
+          "midfoot_x": 374.55268471502313
+        },
+        "raw_bottom_metrics": {
+          "knee_angle": 57.75513694044068,
+          "hip_angle": 62.66973696762411,
+          "back_angle": 55.67117892343477,
+          "depth_proxy_px": -17.17890501022339,
+          "midfoot_x": 376.3892288208008
+        }
+      },
+      "barbell": {
+        "frames": 82,
+        "valid_frames": 82,
+        "coverage": 1.0,
+        "horizontal_range_px": 38.0,
+        "descent_vertical_px": 248.0,
+        "descent_horizontal_px": -26.5,
+        "midfoot_coverage": 1.0,
+        "midfoot_rmse_px": 33.447872647082,
+        "max_abs_midfoot_offset_px": 50.55999565124512,
+        "endpoint_availability": {
+          "start": true,
+          "bottom": true,
+          "end": true
+        },
+        "quality": {
+          "reliability": "limited",
+          "identity_verified": false,
+          "initialization_confirmed": false,
+          "initialization": null,
+          "total_frames": 82,
+          "valid_frames": 82,
+          "coverage": 1.0,
+          "detected_frames": 7,
+          "tracked_frames": 75,
+          "unavailable_frames": 0,
+          "median_radius_px": 96.8650016784668,
+          "radius_cv": 0.0562081074669009,
+          "max_normalized_jump": 0.16180462556986785,
+          "large_jump_count": 0,
+          "longest_missing_run_frames": 0,
+          "longest_missing_run_seconds": 0.0,
+          "failed_checks": [],
+          "limitations": [
+            "Multi-frame initialization confirmation is unavailable.",
+            "Tracked object identity has not been independently verified."
+          ],
+          "policy": {
+            "minimum_coverage": 0.5,
+            "preferred_coverage": 0.9,
+            "maximum_radius_cv": 0.2,
+            "maximum_normalized_jump": 0.5,
+            "maximum_missing_seconds": 0.5,
+            "purpose": "Engineering quality checks only"
+          },
+          "measurement_quality": {
+            "horizontal_range_px": "limited",
+            "descent_vertical_px": "limited",
+            "descent_horizontal_px": "limited",
+            "midfoot_rmse_px": "limited",
+            "max_abs_midfoot_offset_px": "limited"
+          }
+        }
+      },
+      "bottom_plate": {
+        "frame_id": 59,
+        "timestamp_ms": 1967,
+        "midfoot_x": 376.3892288208008,
+        "x": 330.0,
+        "y": 702.5,
+        "radius": 106.75,
+        "status": "tracked",
+        "method": "csrt",
+        "score": null,
+        "quality_reason": "validated_prediction",
+        "radius_anchor": 92.44000244140625,
+        "confirmed_radius_median": 94.2400016784668,
+        "frames_since_detection": 9
+      },
+      "quality": {
+        "bottom_landmarks": {
+          "shoulder": {
+            "visibility": 0.9948113560676575,
+            "presence": 0.9996839761734009,
+            "in_frame": true,
+            "usable": true
+          },
+          "hip": {
+            "visibility": 0.9993870258331299,
+            "presence": 0.9999523162841797,
+            "in_frame": true,
+            "usable": true
+          },
+          "knee": {
+            "visibility": 0.9621703028678894,
+            "presence": 0.9998419284820557,
+            "in_frame": true,
+            "usable": true
+          },
+          "ankle": {
+            "visibility": 0.9360770583152771,
+            "presence": 0.9985321760177612,
+            "in_frame": true,
+            "usable": true
+          },
+          "heel": {
+            "visibility": 0.8727284669876099,
+            "presence": 0.9978674650192261,
+            "in_frame": true,
+            "usable": true
+          },
+          "foot_index": {
+            "visibility": 0.9204958081245422,
+            "presence": 0.9947221279144287,
+            "in_frame": true,
+            "usable": true
+          }
+        },
+        "raw_metric_coverage": {
+          "knee_angle": 1.0,
+          "hip_angle": 1.0,
+          "back_angle": 1.0,
+          "depth_proxy_px": 1.0,
+          "midfoot_x": 1.0
+        },
+        "plate_coverage": 1.0,
+        "midfoot_coverage": 1.0,
+        "unavailable_plate_frames": []
+      },
+      "limitations": [
+        "2D projected geometry; camera perspective not validated",
+        "Plate centre is a barbell-axis proxy",
+        "Hip and knee joint centres are not hip crease and patella landmarks",
+        "Landmark quality scores and tracking coverage are not accuracy estimates"
+      ],
+      "temporal": {
+        "hip_drive": {
+          "bottom_frame": 59,
+          "early_ascent_frame": 69,
+          "early_ascent_time": 2.3,
+          "hip_rise_px": 16.330533027648926,
+          "shoulder_rise_px": 5.108320713043213,
+          "hip_horizontal_delta_px": -14.172555923461914,
+          "relative_rise_px": 11.222212314605713,
+          "paired_coverage": 1.0
+        },
+        "torso": {
+          "coverage": 1.0,
+          "minimum": 53.73623762722952,
+          "maximum": 75.62587141222676,
+          "std": 5.618402889577655,
+          "early_ascent_change_deg": 1.7351740478596014
+        },
+        "foot": {
+          "baseline_relative_heel_px": -2.1811509132385254,
+          "peak_relative_heel_change_px": 18.37489128112793,
+          "peak_frame": 57,
+          "peak_time": 1.9,
+          "heel_coverage": 1.0,
+          "inclination_deg": {
+            "coverage": 1.0,
+            "minimum": -1.7125800154415767,
+            "maximum": 12.11019957123361,
+            "std": 3.408466601618966
+          }
+        },
+        "keyframes": {
+          "start": {
+            "frame_id": 17,
+            "timestamp_ms": 567
+          },
+          "mid_descent": {
+            "frame_id": 38,
+            "timestamp_ms": 1267
+          },
+          "bottom": {
+            "frame_id": 59,
+            "timestamp_ms": 1967
+          },
+          "early_ascent": {
+            "frame_id": 69,
+            "timestamp_ms": 2300
+          },
+          "mid_ascent": {
+            "frame_id": 78,
+            "timestamp_ms": 2600
+          },
+          "end": {
+            "frame_id": 98,
+            "timestamp_ms": 3267
+          }
+        },
+        "limitations": [
+          "Raw 2D landmark estimates; camera motion and perspective not validated",
+          "Early ascent is first 25% of ascent frame interval, an engineering choice",
+          "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+          "No technique pass/fail thresholds applied"
+        ]
+      }
+    },
+    {
+      "rep_id": 2,
+      "timing": {
+        "start_frame": 137,
+        "bottom_frame": 180,
+        "end_frame": 225,
+        "start_time": 4.567,
+        "bottom_time": 6.0,
+        "end_time": 7.5,
+        "duration": 2.933,
+        "descent_duration": 1.4329999999999998,
+        "ascent_duration": 1.5
+      },
+      "biomechanics": {
+        "min_knee_angle": 60.810395792259854,
+        "min_hip_angle": 67.65733521559702,
+        "min_back_angle": 55.311429934880636,
+        "raw_min_knee_angle": 59.79184825368351,
+        "raw_min_hip_angle": 62.06647256593027,
+        "raw_min_back_angle": 50.33064144490717,
+        "bottom_metrics": {
+          "knee_angle": 60.810395792259854,
+          "hip_angle": 67.65733521559702,
+          "back_angle": 56.65951721178294,
+          "depth_proxy_px": -25.082508417276312,
+          "midfoot_x": 371.86851062863684
+        },
+        "raw_bottom_metrics": {
+          "knee_angle": 60.05556704813559,
+          "hip_angle": 67.03077973230448,
+          "back_angle": 57.58787013863798,
+          "depth_proxy_px": -24.066624641418457,
+          "midfoot_x": 372.23234462738037
+        }
+      },
+      "barbell": {
+        "frames": 89,
+        "valid_frames": 88,
+        "coverage": 0.9887640449438202,
+        "horizontal_range_px": 42.5,
+        "descent_vertical_px": 250.0,
+        "descent_horizontal_px": -36.399993896484375,
+        "midfoot_coverage": 0.9887640449438202,
+        "midfoot_rmse_px": 26.087377823969163,
+        "max_abs_midfoot_offset_px": 41.33624744415283,
+        "endpoint_availability": {
+          "start": true,
+          "bottom": true,
+          "end": true
+        },
+        "quality": {
+          "reliability": "limited",
+          "identity_verified": false,
+          "initialization_confirmed": false,
+          "initialization": null,
+          "total_frames": 89,
+          "valid_frames": 88,
+          "coverage": 0.9887640449438202,
+          "detected_frames": 9,
+          "tracked_frames": 79,
+          "unavailable_frames": 1,
+          "median_radius_px": 95.0,
+          "radius_cv": 0.06276353200395608,
+          "max_normalized_jump": 0.26336819824574226,
+          "large_jump_count": 0,
+          "longest_missing_run_frames": 1,
+          "longest_missing_run_seconds": 0.03333333333333333,
+          "failed_checks": [],
+          "limitations": [
+            "Multi-frame initialization confirmation is unavailable.",
+            "Tracked object identity has not been independently verified."
+          ],
+          "policy": {
+            "minimum_coverage": 0.5,
+            "preferred_coverage": 0.9,
+            "maximum_radius_cv": 0.2,
+            "maximum_normalized_jump": 0.5,
+            "maximum_missing_seconds": 0.5,
+            "purpose": "Engineering quality checks only"
+          },
+          "measurement_quality": {
+            "horizontal_range_px": "limited",
+            "descent_vertical_px": "limited",
+            "descent_horizontal_px": "limited",
+            "midfoot_rmse_px": "limited",
+            "max_abs_midfoot_offset_px": "limited"
+          }
+        }
+      },
+      "bottom_plate": {
+        "frame_id": 180,
+        "timestamp_ms": 6000,
+        "midfoot_x": 372.23234462738037,
+        "x": 333.6000061035156,
+        "y": 702.0,
+        "radius": 96.08000183105469,
+        "status": "detected",
+        "method": "hough_circle",
+        "score": 0.8409905285621719,
+        "quality_reason": "confirmed_detection",
+        "radius_anchor": 92.44000244140625,
+        "confirmed_radius_median": 93.76000595092773,
+        "frames_since_detection": 0
+      },
+      "quality": {
+        "bottom_landmarks": {
+          "shoulder": {
+            "visibility": 0.9941136837005615,
+            "presence": 0.9921463131904602,
+            "in_frame": true,
+            "usable": true
+          },
+          "hip": {
+            "visibility": 0.9993699789047241,
+            "presence": 0.9998435974121094,
+            "in_frame": true,
+            "usable": true
+          },
+          "knee": {
+            "visibility": 0.970349907875061,
+            "presence": 0.9995692372322083,
+            "in_frame": true,
+            "usable": true
+          },
+          "ankle": {
+            "visibility": 0.9429544806480408,
+            "presence": 0.9953305721282959,
+            "in_frame": true,
+            "usable": true
+          },
+          "heel": {
+            "visibility": 0.8898374438285828,
+            "presence": 0.9927471280097961,
+            "in_frame": true,
+            "usable": true
+          },
+          "foot_index": {
+            "visibility": 0.926589846611023,
+            "presence": 0.9787922501564026,
+            "in_frame": true,
+            "usable": true
+          }
+        },
+        "raw_metric_coverage": {
+          "knee_angle": 1.0,
+          "hip_angle": 1.0,
+          "back_angle": 1.0,
+          "depth_proxy_px": 1.0,
+          "midfoot_x": 1.0
+        },
+        "plate_coverage": 0.9887640449438202,
+        "midfoot_coverage": 0.9887640449438202,
+        "unavailable_plate_frames": [
+          200
+        ]
+      },
+      "limitations": [
+        "2D projected geometry; camera perspective not validated",
+        "Plate centre is a barbell-axis proxy",
+        "Hip and knee joint centres are not hip crease and patella landmarks",
+        "Landmark quality scores and tracking coverage are not accuracy estimates"
+      ],
+      "temporal": {
+        "hip_drive": {
+          "bottom_frame": 180,
+          "early_ascent_frame": 191,
+          "early_ascent_time": 6.367,
+          "hip_rise_px": 17.086851596832275,
+          "shoulder_rise_px": 20.398972034454346,
+          "hip_horizontal_delta_px": -44.44144821166992,
+          "relative_rise_px": -3.3121204376220703,
+          "paired_coverage": 1.0
+        },
+        "torso": {
+          "coverage": 1.0,
+          "minimum": 50.33064144490717,
+          "maximum": 77.46193520378506,
+          "std": 6.15618613881276,
+          "early_ascent_change_deg": 4.649314465561794
+        },
+        "foot": {
+          "baseline_relative_heel_px": -2.1682119369506836,
+          "peak_relative_heel_change_px": 20.271449089050293,
+          "peak_frame": 180,
+          "peak_time": 6.0,
+          "heel_coverage": 1.0,
+          "inclination_deg": {
+            "coverage": 1.0,
+            "minimum": -3.0443189994563298,
+            "maximum": 13.228720255847913,
+            "std": 3.7621707518794913
+          }
+        },
+        "keyframes": {
+          "start": {
+            "frame_id": 137,
+            "timestamp_ms": 4567
+          },
+          "mid_descent": {
+            "frame_id": 158,
+            "timestamp_ms": 5267
+          },
+          "bottom": {
+            "frame_id": 180,
+            "timestamp_ms": 6000
+          },
+          "early_ascent": {
+            "frame_id": 191,
+            "timestamp_ms": 6367
+          },
+          "mid_ascent": {
+            "frame_id": 202,
+            "timestamp_ms": 6733
+          },
+          "end": {
+            "frame_id": 225,
+            "timestamp_ms": 7500
+          }
+        },
+        "limitations": [
+          "Raw 2D landmark estimates; camera motion and perspective not validated",
+          "Early ascent is first 25% of ascent frame interval, an engineering choice",
+          "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+          "No technique pass/fail thresholds applied"
+        ]
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "rep_id": 1,
+      "assessment": {
+        "rep_id": 1,
+        "findings": [
+          {
+            "criterion_id": "squat_depth",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Joint-centre measurements do not directly identify the hip crease and top of the patella.\n\nMeasured evidence: Depth proxy: -19.10 px (The estimated hip joint centre is above the estimated knee joint centre.).",
+            "feedback": "Verify depth using a clear side-view recording showing the relevant anatomical landmarks.\n",
+            "evidence": {
+              "measurement_names": [
+                "depth_proxy"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p015_c001",
+                "p002_c000",
+                "p015_c000"
+              ]
+            },
+            "uncertainties": [
+              "MediaPipe joint centres do not precisely locate the hip crease or top of the patella.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "vertical_bar_path",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The trajectory is projected into 2D, the plate centre approximates the bar axis, and the reference does not establish a numerical deviation tolerance.\n\nMeasured evidence: Horizontal range: 38.00 px (Horizontal range of the tracked plate centre during the repetition.); Vertical descent: 248.00 px (Vertical descent of the tracked plate centre.); Tracking coverage: 100.00 % (Percentage of repetition frames with available plate tracking.); Horizontal to descent ratio: 15.32 % (Full-repetition horizontal range relative to vertical descent distance.).",
+            "feedback": "Review horizontal movement during descent and ascent using the trajectory overlay.\n",
+            "evidence": {
+              "measurement_names": [
+                "horizontal_range",
+                "vertical_descent",
+                "tracking_coverage",
+                "horizontal_to_descent_ratio"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p006_c001",
+                "p007_c000",
+                "p006_c000"
+              ]
+            },
+            "uncertainties": [
+              "Plate centre is a proxy for the barbell axis. Camera alignment is not validated and the source does not define a numerical displacement tolerance.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "midfoot_alignment",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Barbell load, camera perspective and combined centre of mass are unknown. Projected offset alone cannot establish whether balance is appropriate.\n\nMeasured evidence: Midfoot rmse: 33.45 px (Root mean square horizontal offset between the plate centre and midfoot.); Maximum midfoot offset: 50.56 px (Largest absolute projected horizontal midfoot offset.); Midfoot coverage: 100.00 % (Percentage of repetition frames with available alignment measurements.).",
+            "feedback": "Review the projected bar path relative to the midfoot throughout the repetition.\n",
+            "evidence": {
+              "measurement_names": [
+                "midfoot_rmse",
+                "maximum_midfoot_offset",
+                "midfoot_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p008_c000",
+                "p010_c001",
+                "p010_c000"
+              ]
+            },
+            "uncertainties": [
+              "Barbell load and combined centre of mass are unknown. Midfoot and bar position are estimated from projected image coordinates.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "back_angle",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Torso inclination depends on body proportions, bar placement and movement phase. Temporal angle variation does not independently establish incorrect technique.\n\nMeasured evidence: Minimum back angle: 54.30 degrees (Minimum smoothed torso angle during the repetition.); Bottom back angle: 54.48 degrees (Smoothed torso angle at squat bottom.); Minimum ascent angle: 53.74 degrees (Minimum raw estimated torso angle during ascent.); Maximum ascent angle: 75.63 degrees (Maximum raw estimated torso angle during ascent.); Ascent angle range: 21.89 degrees (Range of estimated torso inclination during ascent.); Ascent angle std: 5.62 degrees (Overall variation in torso angle during ascent, not a direct instability measure.); Early ascent angle change: 1.74 degrees (The estimated torso becomes more upright between the bottom and early ascent frames.); Torso measurement coverage: 100.00 % (Percentage of ascent frames with available torso angle measurements.).",
+            "feedback": "Review changes in torso inclination during early ascent and throughout the repetition rather than targeting a fixed numerical angle.\n",
+            "evidence": {
+              "measurement_names": [
+                "minimum_back_angle",
+                "bottom_back_angle",
+                "minimum_ascent_angle",
+                "maximum_ascent_angle",
+                "ascent_angle_range",
+                "ascent_angle_std",
+                "early_ascent_angle_change",
+                "torso_measurement_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p035_c000",
+                "p022_c000",
+                "p009_c000"
+              ]
+            },
+            "uncertainties": [
+              "Appropriate torso inclination depends on body proportions and bar placement. Torso angle variation during ascent is expected and does not independently establish instability. No universal angle threshold is established.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "hip_drive",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Projected hip and shoulder displacement describes early ascent coordination but does not independently establish correct hip drive.\n\nMeasured evidence: Hip rise: 16.33 px (Projected upward displacement of the hip during early ascent. Negative values indicate downward displacement.); Shoulder rise: 5.11 px (Projected upward displacement of the shoulder.); Relative hip shoulder rise: 11.22 px (The estimated hip centre has greater upward displacement than the shoulder.); Hip horizontal displacement: -14.17 px (Signed horizontal displacement of the hip in image coordinates.); Landmark pair coverage: 100.00 % (Percentage of early ascent frames with usable hip and shoulder landmarks.).",
+            "feedback": "Review the coordination of hip and shoulder movement during early ascent, paying attention to upward hip movement and torso inclination.\n",
+            "evidence": {
+              "measurement_names": [
+                "hip_rise",
+                "shoulder_rise",
+                "relative_hip_shoulder_rise",
+                "hip_horizontal_displacement",
+                "landmark_pair_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p023_c000",
+                "p035_c000",
+                "p035_c001"
+              ]
+            },
+            "uncertainties": [
+              "Hip and shoulder displacement is estimated from projected 2D landmarks during the first 25 percent of ascent. Relative displacement alone does not establish correct hip drive.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "foot_contact",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Relative heel elevation indicates changes in estimated foot geometry but does not directly establish loss of floor contact.\n\nMeasured evidence: Baseline relative heel elevation: -2.18 px (Median relative heel elevation near the start of the repetition.); Peak relative heel change: 18.37 px (Maximum change in relative heel elevation compared with the initial baseline.); Minimum foot inclination: -1.71 degrees (Minimum projected heel-to-toe inclination.); Maximum foot inclination: 12.11 degrees (Maximum projected heel-to-toe inclination.); Heel landmark coverage: 100.00 % (Percentage of repetition frames with usable heel and toe landmarks.).",
+            "feedback": "Review the foot position at the timestamp of maximum relative heel elevation and verify whether the heel remains in contact with the floor.\n",
+            "evidence": {
+              "measurement_names": [
+                "baseline_relative_heel_elevation",
+                "peak_relative_heel_change",
+                "minimum_foot_inclination",
+                "maximum_foot_inclination",
+                "heel_landmark_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p022_c001",
+                "p022_c000"
+              ]
+            },
+            "uncertainties": [
+              "Relative heel elevation is calculated from heel and toe landmarks. Changes may reflect foot movement, landmark estimation errors or camera perspective rather than actual loss of floor contact.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "knee_alignment",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Use a front or oblique recording to inspect knee tracking.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p020_c000",
+                "p035_c000",
+                "p035_c001"
+              ]
+            },
+            "uncertainties": [
+              "Side-view measurements cannot reliably establish lateral knee alignment.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "stance",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Review stance using a front-view recording.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p014_c000",
+                "p020_c000",
+                "p014_c001"
+              ]
+            },
+            "uncertainties": [
+              "Stance width and toe orientation cannot be reliably measured from the current view.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "eye_gaze",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Verify gaze direction from a suitable recording.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p025_c000",
+                "p024_c000",
+                "p024_c001"
+              ]
+            },
+            "uncertainties": [
+              "Facial landmarks do not establish the actual direction of eye gaze.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "bar_placement",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Inspect bar placement using a clear view of the upper back.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p013_c001",
+                "p030_c000",
+                "p029_c000"
+              ]
+            },
+            "uncertainties": [
+              "The required scapular anatomy is not represented by the extracted landmarks.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "rack_height",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Include the setup and unracking sequence in the recording.",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p027_c000",
+                "p026_c000",
+                "p027_c001"
+              ]
+            },
+            "uncertainties": [
+              "Rack setup and unracking have not been assessed.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          }
+        ],
+        "summary": "Repetition 1 was evaluated against 11 criteria. Numerical evidence was available for 6 criteria. Automated visual observations were available for 0 criteria. 11 criteria could not be conclusively assessed.",
+        "strengths": [],
+        "improvement_priorities": [],
+        "limitations": [
+          "2D projected geometry; camera perspective not validated",
+          "Plate centre is a barbell-axis proxy",
+          "Hip and knee joint centres are not hip crease and patella landmarks",
+          "Landmark quality scores and tracking coverage are not accuracy estimates",
+          "Raw 2D landmark estimates; camera motion and perspective not validated",
+          "Early ascent is first 25% of ascent frame interval, an engineering choice",
+          "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+          "No technique pass/fail thresholds applied",
+          "Frames are selected using estimated repetition boundaries.",
+          "Selected frames do not represent continuous movement.",
+          "Criterion-specific frame availability does not establish visual assessability.",
+          "Frame alignment assumes the original video and the same decoding order.",
+          "Timestamps are inherited from the numerical evidence pipeline.",
+          "Numerical proxies do not establish exact anatomical compliance.",
+          "Visual observations are generated from selected still frames.",
+          "Local VLM observations are not independently verified.",
+          "Retrieved passages are associated with criteria; citation validity does not establish claim entailment."
+        ]
+      },
+      "validation": {
+        "valid": true,
+        "error_count": 0,
+        "warning_count": 0,
+        "issues": [],
+        "findings": [
+          {
+            "criterion_id": "squat_depth",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Joint-centre measurements do not directly identify the hip crease and top of the patella.\n\nMeasured evidence: Depth proxy: -19.10 px (The estimated hip joint centre is above the estimated knee joint centre.).",
+            "feedback": "Verify depth using a clear side-view recording showing the relevant anatomical landmarks.\n",
+            "evidence": {
+              "measurement_names": [
+                "depth_proxy"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p015_c001",
+                "p002_c000",
+                "p015_c000"
+              ]
+            },
+            "uncertainties": [
+              "MediaPipe joint centres do not precisely locate the hip crease or top of the patella.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Squat depth",
+            "standard": "The hip crease must descend below the top of the patella at the bottom of the squat.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "depth_proxy",
+                  "value": -19.104339893047687,
+                  "unit": "px",
+                  "interpretation": "The estimated hip joint centre is above the estimated knee joint centre."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p015_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 15,
+                  "pdf_page": 18
+                },
+                {
+                  "chunk_id": "p002_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 2,
+                  "pdf_page": 5
+                },
+                {
+                  "chunk_id": "p015_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 15,
+                  "pdf_page": 18
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 2,
+                  "pdf_page": 5
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 15,
+                  "pdf_page": 18
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "vertical_bar_path",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The trajectory is projected into 2D, the plate centre approximates the bar axis, and the reference does not establish a numerical deviation tolerance.\n\nMeasured evidence: Horizontal range: 38.00 px (Horizontal range of the tracked plate centre during the repetition.); Vertical descent: 248.00 px (Vertical descent of the tracked plate centre.); Tracking coverage: 100.00 % (Percentage of repetition frames with available plate tracking.); Horizontal to descent ratio: 15.32 % (Full-repetition horizontal range relative to vertical descent distance.).",
+            "feedback": "Review horizontal movement during descent and ascent using the trajectory overlay.\n",
+            "evidence": {
+              "measurement_names": [
+                "horizontal_range",
+                "vertical_descent",
+                "tracking_coverage",
+                "horizontal_to_descent_ratio"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p006_c001",
+                "p007_c000",
+                "p006_c000"
+              ]
+            },
+            "uncertainties": [
+              "Plate centre is a proxy for the barbell axis. Camera alignment is not validated and the source does not define a numerical displacement tolerance.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Vertical bar path",
+            "standard": "A vertical barbell trajectory is mechanically efficient when working against gravity.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "horizontal_range",
+                  "value": 38.0,
+                  "unit": "px",
+                  "interpretation": "Horizontal range of the tracked plate centre during the repetition."
+                },
+                {
+                  "name": "vertical_descent",
+                  "value": 248.0,
+                  "unit": "px",
+                  "interpretation": "Vertical descent of the tracked plate centre."
+                },
+                {
+                  "name": "tracking_coverage",
+                  "value": 100.0,
+                  "unit": "%",
+                  "interpretation": "Percentage of repetition frames with available plate tracking."
+                },
+                {
+                  "name": "horizontal_to_descent_ratio",
+                  "value": 15.32258064516129,
+                  "unit": "%",
+                  "interpretation": "Full-repetition horizontal range relative to vertical descent distance."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p006_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 6,
+                  "pdf_page": 9
+                },
+                {
+                  "chunk_id": "p007_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 7,
+                  "pdf_page": 10
+                },
+                {
+                  "chunk_id": "p006_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 6,
+                  "pdf_page": 9
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 6,
+                  "pdf_page": 9
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 7,
+                  "pdf_page": 10
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "midfoot_alignment",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Barbell load, camera perspective and combined centre of mass are unknown. Projected offset alone cannot establish whether balance is appropriate.\n\nMeasured evidence: Midfoot rmse: 33.45 px (Root mean square horizontal offset between the plate centre and midfoot.); Maximum midfoot offset: 50.56 px (Largest absolute projected horizontal midfoot offset.); Midfoot coverage: 100.00 % (Percentage of repetition frames with available alignment measurements.).",
+            "feedback": "Review the projected bar path relative to the midfoot throughout the repetition.\n",
+            "evidence": {
+              "measurement_names": [
+                "midfoot_rmse",
+                "maximum_midfoot_offset",
+                "midfoot_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p008_c000",
+                "p010_c001",
+                "p010_c000"
+              ]
+            },
+            "uncertainties": [
+              "Barbell load and combined centre of mass are unknown. Midfoot and bar position are estimated from projected image coordinates.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Midfoot alignment",
+            "standard": "A heavily loaded barbell should remain balanced over the midfoot. Lighter loads may allow the barbell to be forward of the midfoot.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "midfoot_rmse",
+                  "value": 33.447872647082,
+                  "unit": "px",
+                  "interpretation": "Root mean square horizontal offset between the plate centre and midfoot."
+                },
+                {
+                  "name": "maximum_midfoot_offset",
+                  "value": 50.55999565124512,
+                  "unit": "px",
+                  "interpretation": "Largest absolute projected horizontal midfoot offset."
+                },
+                {
+                  "name": "midfoot_coverage",
+                  "value": 100.0,
+                  "unit": "%",
+                  "interpretation": "Percentage of repetition frames with available alignment measurements."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p008_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 8,
+                  "pdf_page": 11
+                },
+                {
+                  "chunk_id": "p010_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 10,
+                  "pdf_page": 13
+                },
+                {
+                  "chunk_id": "p010_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 10,
+                  "pdf_page": 13
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 8,
+                  "pdf_page": 11
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 9,
+                  "pdf_page": 12
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 10,
+                  "pdf_page": 13
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 11,
+                  "pdf_page": 14
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "back_angle",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Torso inclination depends on body proportions, bar placement and movement phase. Temporal angle variation does not independently establish incorrect technique.\n\nMeasured evidence: Minimum back angle: 54.30 degrees (Minimum smoothed torso angle during the repetition.); Bottom back angle: 54.48 degrees (Smoothed torso angle at squat bottom.); Minimum ascent angle: 53.74 degrees (Minimum raw estimated torso angle during ascent.); Maximum ascent angle: 75.63 degrees (Maximum raw estimated torso angle during ascent.); Ascent angle range: 21.89 degrees (Range of estimated torso inclination during ascent.); Ascent angle std: 5.62 degrees (Overall variation in torso angle during ascent, not a direct instability measure.); Early ascent angle change: 1.74 degrees (The estimated torso becomes more upright between the bottom and early ascent frames.); Torso measurement coverage: 100.00 % (Percentage of ascent frames with available torso angle measurements.).",
+            "feedback": "Review changes in torso inclination during early ascent and throughout the repetition rather than targeting a fixed numerical angle.\n",
+            "evidence": {
+              "measurement_names": [
+                "minimum_back_angle",
+                "bottom_back_angle",
+                "minimum_ascent_angle",
+                "maximum_ascent_angle",
+                "ascent_angle_range",
+                "ascent_angle_std",
+                "early_ascent_angle_change",
+                "torso_measurement_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p035_c000",
+                "p022_c000",
+                "p009_c000"
+              ]
+            },
+            "uncertainties": [
+              "Appropriate torso inclination depends on body proportions and bar placement. Torso angle variation during ascent is expected and does not independently establish instability. No universal angle threshold is established.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Back angle",
+            "standard": "The torso should incline appropriately for the low-bar squat while maintaining balance and supporting effective hip drive.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "minimum_back_angle",
+                  "value": 54.29855588998984,
+                  "unit": "degrees",
+                  "interpretation": "Minimum smoothed torso angle during the repetition."
+                },
+                {
+                  "name": "bottom_back_angle",
+                  "value": 54.47755333385042,
+                  "unit": "degrees",
+                  "interpretation": "Smoothed torso angle at squat bottom."
+                },
+                {
+                  "name": "minimum_ascent_angle",
+                  "value": 53.73623762722952,
+                  "unit": "degrees",
+                  "interpretation": "Minimum raw estimated torso angle during ascent."
+                },
+                {
+                  "name": "maximum_ascent_angle",
+                  "value": 75.62587141222676,
+                  "unit": "degrees",
+                  "interpretation": "Maximum raw estimated torso angle during ascent."
+                },
+                {
+                  "name": "ascent_angle_range",
+                  "value": 21.889633784997237,
+                  "unit": "degrees",
+                  "interpretation": "Range of estimated torso inclination during ascent."
+                },
+                {
+                  "name": "ascent_angle_std",
+                  "value": 5.618402889577655,
+                  "unit": "degrees",
+                  "interpretation": "Overall variation in torso angle during ascent, not a direct instability measure."
+                },
+                {
+                  "name": "early_ascent_angle_change",
+                  "value": 1.7351740478596014,
+                  "unit": "degrees",
+                  "interpretation": "The estimated torso becomes more upright between the bottom and early ascent frames."
+                },
+                {
+                  "name": "torso_measurement_coverage",
+                  "value": 100.0,
+                  "unit": "%",
+                  "interpretation": "Percentage of ascent frames with available torso angle measurements."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p035_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                },
+                {
+                  "chunk_id": "p022_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                },
+                {
+                  "chunk_id": "p009_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 9,
+                  "pdf_page": 12
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 9,
+                  "pdf_page": 12
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "hip_drive",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Projected hip and shoulder displacement describes early ascent coordination but does not independently establish correct hip drive.\n\nMeasured evidence: Hip rise: 16.33 px (Projected upward displacement of the hip during early ascent. Negative values indicate downward displacement.); Shoulder rise: 5.11 px (Projected upward displacement of the shoulder.); Relative hip shoulder rise: 11.22 px (The estimated hip centre has greater upward displacement than the shoulder.); Hip horizontal displacement: -14.17 px (Signed horizontal displacement of the hip in image coordinates.); Landmark pair coverage: 100.00 % (Percentage of early ascent frames with usable hip and shoulder landmarks.).",
+            "feedback": "Review the coordination of hip and shoulder movement during early ascent, paying attention to upward hip movement and torso inclination.\n",
+            "evidence": {
+              "measurement_names": [
+                "hip_rise",
+                "shoulder_rise",
+                "relative_hip_shoulder_rise",
+                "hip_horizontal_displacement",
+                "landmark_pair_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p023_c000",
+                "p035_c000",
+                "p035_c001"
+              ]
+            },
+            "uncertainties": [
+              "Hip and shoulder displacement is estimated from projected 2D landmarks during the first 25 percent of ascent. Relative displacement alone does not establish correct hip drive.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Hip drive",
+            "standard": "Drive the hips upward out of the bottom rather than initiating ascent by lifting the chest alone.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "hip_rise",
+                  "value": 16.330533027648926,
+                  "unit": "px",
+                  "interpretation": "Projected upward displacement of the hip during early ascent. Negative values indicate downward displacement."
+                },
+                {
+                  "name": "shoulder_rise",
+                  "value": 5.108320713043213,
+                  "unit": "px",
+                  "interpretation": "Projected upward displacement of the shoulder."
+                },
+                {
+                  "name": "relative_hip_shoulder_rise",
+                  "value": 11.222212314605713,
+                  "unit": "px",
+                  "interpretation": "The estimated hip centre has greater upward displacement than the shoulder."
+                },
+                {
+                  "name": "hip_horizontal_displacement",
+                  "value": -14.172555923461914,
+                  "unit": "px",
+                  "interpretation": "Signed horizontal displacement of the hip in image coordinates."
+                },
+                {
+                  "name": "landmark_pair_coverage",
+                  "value": 100.0,
+                  "unit": "%",
+                  "interpretation": "Percentage of early ascent frames with usable hip and shoulder landmarks."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p023_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 23,
+                  "pdf_page": 26
+                },
+                {
+                  "chunk_id": "p035_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                },
+                {
+                  "chunk_id": "p035_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 23,
+                  "pdf_page": 26
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "foot_contact",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Relative heel elevation indicates changes in estimated foot geometry but does not directly establish loss of floor contact.\n\nMeasured evidence: Baseline relative heel elevation: -2.18 px (Median relative heel elevation near the start of the repetition.); Peak relative heel change: 18.37 px (Maximum change in relative heel elevation compared with the initial baseline.); Minimum foot inclination: -1.71 degrees (Minimum projected heel-to-toe inclination.); Maximum foot inclination: 12.11 degrees (Maximum projected heel-to-toe inclination.); Heel landmark coverage: 100.00 % (Percentage of repetition frames with usable heel and toe landmarks.).",
+            "feedback": "Review the foot position at the timestamp of maximum relative heel elevation and verify whether the heel remains in contact with the floor.\n",
+            "evidence": {
+              "measurement_names": [
+                "baseline_relative_heel_elevation",
+                "peak_relative_heel_change",
+                "minimum_foot_inclination",
+                "maximum_foot_inclination",
+                "heel_landmark_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p022_c001",
+                "p022_c000"
+              ]
+            },
+            "uncertainties": [
+              "Relative heel elevation is calculated from heel and toe landmarks. Changes may reflect foot movement, landmark estimation errors or camera perspective rather than actual loss of floor contact.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Foot contact",
+            "standard": "Maintain flat foot contact with the floor.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "baseline_relative_heel_elevation",
+                  "value": -2.1811509132385254,
+                  "unit": "px",
+                  "interpretation": "Median relative heel elevation near the start of the repetition."
+                },
+                {
+                  "name": "peak_relative_heel_change",
+                  "value": 18.37489128112793,
+                  "unit": "px",
+                  "interpretation": "Maximum change in relative heel elevation compared with the initial baseline."
+                },
+                {
+                  "name": "minimum_foot_inclination",
+                  "value": -1.7125800154415767,
+                  "unit": "degrees",
+                  "interpretation": "Minimum projected heel-to-toe inclination."
+                },
+                {
+                  "name": "maximum_foot_inclination",
+                  "value": 12.11019957123361,
+                  "unit": "degrees",
+                  "interpretation": "Maximum projected heel-to-toe inclination."
+                },
+                {
+                  "name": "heel_landmark_coverage",
+                  "value": 100.0,
+                  "unit": "%",
+                  "interpretation": "Percentage of repetition frames with usable heel and toe landmarks."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p022_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                },
+                {
+                  "chunk_id": "p022_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "knee_alignment",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Use a front or oblique recording to inspect knee tracking.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p020_c000",
+                "p035_c000",
+                "p035_c001"
+              ]
+            },
+            "uncertainties": [
+              "Side-view measurements cannot reliably establish lateral knee alignment.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Knee alignment",
+            "standard": "Knees should track in the direction of the feet.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p020_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 20,
+                  "pdf_page": 23
+                },
+                {
+                  "chunk_id": "p035_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                },
+                {
+                  "chunk_id": "p035_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 19,
+                  "pdf_page": 22
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 20,
+                  "pdf_page": 23
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "stance",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Review stance using a front-view recording.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p014_c000",
+                "p020_c000",
+                "p014_c001"
+              ]
+            },
+            "uncertainties": [
+              "Stance width and toe orientation cannot be reliably measured from the current view.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Stance",
+            "standard": "Use an appropriate stance width and outward foot orientation for the low-bar squat.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p014_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 14,
+                  "pdf_page": 17
+                },
+                {
+                  "chunk_id": "p020_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 20,
+                  "pdf_page": 23
+                },
+                {
+                  "chunk_id": "p014_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 14,
+                  "pdf_page": 17
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 14,
+                  "pdf_page": 17
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 19,
+                  "pdf_page": 22
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 20,
+                  "pdf_page": 23
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "eye_gaze",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Verify gaze direction from a suitable recording.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p025_c000",
+                "p024_c000",
+                "p024_c001"
+              ]
+            },
+            "uncertainties": [
+              "Facial landmarks do not establish the actual direction of eye gaze.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Eye gaze",
+            "standard": "Maintain the downward gaze recommended for the low-bar squat.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p025_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 25,
+                  "pdf_page": 28
+                },
+                {
+                  "chunk_id": "p024_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 24,
+                  "pdf_page": 27
+                },
+                {
+                  "chunk_id": "p024_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 24,
+                  "pdf_page": 27
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 23,
+                  "pdf_page": 26
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 24,
+                  "pdf_page": 27
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 25,
+                  "pdf_page": 28
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 26,
+                  "pdf_page": 29
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "bar_placement",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Inspect bar placement using a clear view of the upper back.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p013_c001",
+                "p030_c000",
+                "p029_c000"
+              ]
+            },
+            "uncertainties": [
+              "The required scapular anatomy is not represented by the extracted landmarks.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Bar placement",
+            "standard": "Position the bar below the spine of the scapula in the low-bar back squat.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p013_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 13,
+                  "pdf_page": 16
+                },
+                {
+                  "chunk_id": "p030_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 30,
+                  "pdf_page": 33
+                },
+                {
+                  "chunk_id": "p029_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 29,
+                  "pdf_page": 32
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 13,
+                  "pdf_page": 16
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 29,
+                  "pdf_page": 32
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 30,
+                  "pdf_page": 33
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "rack_height",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Include the setup and unracking sequence in the recording.",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p027_c000",
+                "p026_c000",
+                "p027_c001"
+              ]
+            },
+            "uncertainties": [
+              "Rack setup and unracking have not been assessed.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Rack height",
+            "standard": "Set the rack height to allow the lifter to receive the bar in the correct position.\n",
+            "timing": {
+              "start_frame": 17,
+              "bottom_frame": 59,
+              "end_frame": 98,
+              "start_time": 0.567,
+              "bottom_time": 1.967,
+              "end_time": 3.267,
+              "duration": 2.7,
+              "descent_duration": 1.4000000000000001,
+              "ascent_duration": 1.2999999999999998
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p027_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 27,
+                  "pdf_page": 30
+                },
+                {
+                  "chunk_id": "p026_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 26,
+                  "pdf_page": 29
+                },
+                {
+                  "chunk_id": "p027_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 27,
+                  "pdf_page": 30
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 26,
+                  "pdf_page": 29
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 27,
+                  "pdf_page": 30
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "statistics": {
+        "provider": "ollama",
+        "model": "qwen3-vl:2b-instruct",
+        "architecture": "selective_visual_grounded",
+        "rep_id": 1,
+        "retrieval_mode": "hybrid",
+        "images_included": false,
+        "image_count": 0,
+        "total_image_submissions": 0,
+        "successful_visual_requests": 0,
+        "failed_visual_requests": 0,
+        "document_chunk_count": 27,
+        "document_chunks_sent_to_vlm": 0,
+        "document_chunks_sent_to_reasoner": 0,
+        "criteria_count": 11,
+        "group_count": 0,
+        "preparation_seconds": 6.399997801054269e-06,
+        "inference_seconds": 0.0,
+        "visual_inference_seconds": 0.0,
+        "reasoning_inference_seconds": 0.0,
+        "assessment_build_seconds": 0.00046970000403234735,
+        "validation_seconds": 0.000247199997829739,
+        "total_seconds": 0.0011499000029289164,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "fallback_used": false,
+        "groups": [],
+        "visual_observations": [],
+        "visual_failures": [],
+        "reasoning_enabled": false,
+        "reasoning_applied": false,
+        "reasoning_statistics": {
+          "model": null,
+          "eligible_criteria": 0,
+          "skipped_criteria": 0,
+          "requests": 0,
+          "successful_requests": 0,
+          "failed_requests": 0,
+          "successful_criteria": 0,
+          "unique_document_chunks_submitted": 0,
+          "document_chunk_references_submitted": 0,
+          "inference_seconds": 0.0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "batches": []
+        },
+        "reasoning_interpretations": [],
+        "reasoning_failures": [],
+        "reasoning_skipped": [],
+        "usage": null
+      }
+    },
+    {
+      "rep_id": 2,
+      "assessment": {
+        "rep_id": 2,
+        "findings": [
+          {
+            "criterion_id": "squat_depth",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Joint-centre measurements do not directly identify the hip crease and top of the patella.\n\nMeasured evidence: Depth proxy: -25.08 px (The estimated hip joint centre is above the estimated knee joint centre.).",
+            "feedback": "Verify depth using a clear side-view recording showing the relevant anatomical landmarks.\n",
+            "evidence": {
+              "measurement_names": [
+                "depth_proxy"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p015_c001",
+                "p002_c000",
+                "p015_c000"
+              ]
+            },
+            "uncertainties": [
+              "MediaPipe joint centres do not precisely locate the hip crease or top of the patella.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "vertical_bar_path",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The trajectory is projected into 2D, the plate centre approximates the bar axis, and the reference does not establish a numerical deviation tolerance.\n\nMeasured evidence: Horizontal range: 42.50 px (Horizontal range of the tracked plate centre during the repetition.); Vertical descent: 250.00 px (Vertical descent of the tracked plate centre.); Tracking coverage: 98.88 % (Percentage of repetition frames with available plate tracking.); Horizontal to descent ratio: 17.00 % (Full-repetition horizontal range relative to vertical descent distance.).",
+            "feedback": "Review horizontal movement during descent and ascent using the trajectory overlay.\n",
+            "evidence": {
+              "measurement_names": [
+                "horizontal_range",
+                "vertical_descent",
+                "tracking_coverage",
+                "horizontal_to_descent_ratio"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p006_c001",
+                "p007_c000",
+                "p006_c000"
+              ]
+            },
+            "uncertainties": [
+              "Plate centre is a proxy for the barbell axis. Camera alignment is not validated and the source does not define a numerical displacement tolerance.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "midfoot_alignment",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Barbell load, camera perspective and combined centre of mass are unknown. Projected offset alone cannot establish whether balance is appropriate.\n\nMeasured evidence: Midfoot rmse: 26.09 px (Root mean square horizontal offset between the plate centre and midfoot.); Maximum midfoot offset: 41.34 px (Largest absolute projected horizontal midfoot offset.); Midfoot coverage: 98.88 % (Percentage of repetition frames with available alignment measurements.).",
+            "feedback": "Review the projected bar path relative to the midfoot throughout the repetition.\n",
+            "evidence": {
+              "measurement_names": [
+                "midfoot_rmse",
+                "maximum_midfoot_offset",
+                "midfoot_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p008_c000",
+                "p010_c001",
+                "p010_c000"
+              ]
+            },
+            "uncertainties": [
+              "Barbell load and combined centre of mass are unknown. Midfoot and bar position are estimated from projected image coordinates.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "back_angle",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Torso inclination depends on body proportions, bar placement and movement phase. Temporal angle variation does not independently establish incorrect technique.\n\nMeasured evidence: Minimum back angle: 55.31 degrees (Minimum smoothed torso angle during the repetition.); Bottom back angle: 56.66 degrees (Smoothed torso angle at squat bottom.); Minimum ascent angle: 50.33 degrees (Minimum raw estimated torso angle during ascent.); Maximum ascent angle: 77.46 degrees (Maximum raw estimated torso angle during ascent.); Ascent angle range: 27.13 degrees (Range of estimated torso inclination during ascent.); Ascent angle std: 6.16 degrees (Overall variation in torso angle during ascent, not a direct instability measure.); Early ascent angle change: 4.65 degrees (The estimated torso becomes more upright between the bottom and early ascent frames.); Torso measurement coverage: 100.00 % (Percentage of ascent frames with available torso angle measurements.).",
+            "feedback": "Review changes in torso inclination during early ascent and throughout the repetition rather than targeting a fixed numerical angle.\n",
+            "evidence": {
+              "measurement_names": [
+                "minimum_back_angle",
+                "bottom_back_angle",
+                "minimum_ascent_angle",
+                "maximum_ascent_angle",
+                "ascent_angle_range",
+                "ascent_angle_std",
+                "early_ascent_angle_change",
+                "torso_measurement_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p035_c000",
+                "p022_c000",
+                "p009_c000"
+              ]
+            },
+            "uncertainties": [
+              "Appropriate torso inclination depends on body proportions and bar placement. Torso angle variation during ascent is expected and does not independently establish instability. No universal angle threshold is established.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "hip_drive",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Projected hip and shoulder displacement describes early ascent coordination but does not independently establish correct hip drive.\n\nMeasured evidence: Hip rise: 17.09 px (Projected upward displacement of the hip during early ascent. Negative values indicate downward displacement.); Shoulder rise: 20.40 px (Projected upward displacement of the shoulder.); Relative hip shoulder rise: -3.31 px (The estimated shoulder has greater upward displacement than the hip centre.); Hip horizontal displacement: -44.44 px (Signed horizontal displacement of the hip in image coordinates.); Landmark pair coverage: 100.00 % (Percentage of early ascent frames with usable hip and shoulder landmarks.).",
+            "feedback": "Review the coordination of hip and shoulder movement during early ascent, paying attention to upward hip movement and torso inclination.\n",
+            "evidence": {
+              "measurement_names": [
+                "hip_rise",
+                "shoulder_rise",
+                "relative_hip_shoulder_rise",
+                "hip_horizontal_displacement",
+                "landmark_pair_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p023_c000",
+                "p035_c000",
+                "p035_c001"
+              ]
+            },
+            "uncertainties": [
+              "Hip and shoulder displacement is estimated from projected 2D landmarks during the first 25 percent of ascent. Relative displacement alone does not establish correct hip drive.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "foot_contact",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Relative heel elevation indicates changes in estimated foot geometry but does not directly establish loss of floor contact.\n\nMeasured evidence: Baseline relative heel elevation: -2.17 px (Median relative heel elevation near the start of the repetition.); Peak relative heel change: 20.27 px (Maximum change in relative heel elevation compared with the initial baseline.); Minimum foot inclination: -3.04 degrees (Minimum projected heel-to-toe inclination.); Maximum foot inclination: 13.23 degrees (Maximum projected heel-to-toe inclination.); Heel landmark coverage: 100.00 % (Percentage of repetition frames with usable heel and toe landmarks.).",
+            "feedback": "Review the foot position at the timestamp of maximum relative heel elevation and verify whether the heel remains in contact with the floor.\n",
+            "evidence": {
+              "measurement_names": [
+                "baseline_relative_heel_elevation",
+                "peak_relative_heel_change",
+                "minimum_foot_inclination",
+                "maximum_foot_inclination",
+                "heel_landmark_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p022_c001",
+                "p022_c000"
+              ]
+            },
+            "uncertainties": [
+              "Relative heel elevation is calculated from heel and toe landmarks. Changes may reflect foot movement, landmark estimation errors or camera perspective rather than actual loss of floor contact.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "knee_alignment",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Use a front or oblique recording to inspect knee tracking.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p020_c000",
+                "p035_c000",
+                "p035_c001"
+              ]
+            },
+            "uncertainties": [
+              "Side-view measurements cannot reliably establish lateral knee alignment.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "stance",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Review stance using a front-view recording.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p014_c000",
+                "p020_c000",
+                "p014_c001"
+              ]
+            },
+            "uncertainties": [
+              "Stance width and toe orientation cannot be reliably measured from the current view.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "eye_gaze",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Verify gaze direction from a suitable recording.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p025_c000",
+                "p024_c000",
+                "p024_c001"
+              ]
+            },
+            "uncertainties": [
+              "Facial landmarks do not establish the actual direction of eye gaze.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "bar_placement",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Inspect bar placement using a clear view of the upper back.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p013_c001",
+                "p030_c000",
+                "p029_c000"
+              ]
+            },
+            "uncertainties": [
+              "The required scapular anatomy is not represented by the extracted landmarks.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          },
+          {
+            "criterion_id": "rack_height",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Include the setup and unracking sequence in the recording.",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p027_c000",
+                "p026_c000",
+                "p027_c001"
+              ]
+            },
+            "uncertainties": [
+              "Rack setup and unracking have not been assessed.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ]
+          }
+        ],
+        "summary": "Repetition 2 was evaluated against 11 criteria. Numerical evidence was available for 6 criteria. Automated visual observations were available for 0 criteria. 11 criteria could not be conclusively assessed.",
+        "strengths": [],
+        "improvement_priorities": [],
+        "limitations": [
+          "2D projected geometry; camera perspective not validated",
+          "Plate centre is a barbell-axis proxy",
+          "Hip and knee joint centres are not hip crease and patella landmarks",
+          "Landmark quality scores and tracking coverage are not accuracy estimates",
+          "Raw 2D landmark estimates; camera motion and perspective not validated",
+          "Early ascent is first 25% of ascent frame interval, an engineering choice",
+          "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+          "No technique pass/fail thresholds applied",
+          "Frames are selected using estimated repetition boundaries.",
+          "Selected frames do not represent continuous movement.",
+          "Criterion-specific frame availability does not establish visual assessability.",
+          "Frame alignment assumes the original video and the same decoding order.",
+          "Timestamps are inherited from the numerical evidence pipeline.",
+          "Numerical proxies do not establish exact anatomical compliance.",
+          "Visual observations are generated from selected still frames.",
+          "Local VLM observations are not independently verified.",
+          "Retrieved passages are associated with criteria; citation validity does not establish claim entailment."
+        ]
+      },
+      "validation": {
+        "valid": true,
+        "error_count": 0,
+        "warning_count": 0,
+        "issues": [],
+        "findings": [
+          {
+            "criterion_id": "squat_depth",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Joint-centre measurements do not directly identify the hip crease and top of the patella.\n\nMeasured evidence: Depth proxy: -25.08 px (The estimated hip joint centre is above the estimated knee joint centre.).",
+            "feedback": "Verify depth using a clear side-view recording showing the relevant anatomical landmarks.\n",
+            "evidence": {
+              "measurement_names": [
+                "depth_proxy"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p015_c001",
+                "p002_c000",
+                "p015_c000"
+              ]
+            },
+            "uncertainties": [
+              "MediaPipe joint centres do not precisely locate the hip crease or top of the patella.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Squat depth",
+            "standard": "The hip crease must descend below the top of the patella at the bottom of the squat.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "depth_proxy",
+                  "value": -25.082508417276312,
+                  "unit": "px",
+                  "interpretation": "The estimated hip joint centre is above the estimated knee joint centre."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p015_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 15,
+                  "pdf_page": 18
+                },
+                {
+                  "chunk_id": "p002_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 2,
+                  "pdf_page": 5
+                },
+                {
+                  "chunk_id": "p015_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 15,
+                  "pdf_page": 18
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 2,
+                  "pdf_page": 5
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 15,
+                  "pdf_page": 18
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "vertical_bar_path",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The trajectory is projected into 2D, the plate centre approximates the bar axis, and the reference does not establish a numerical deviation tolerance.\n\nMeasured evidence: Horizontal range: 42.50 px (Horizontal range of the tracked plate centre during the repetition.); Vertical descent: 250.00 px (Vertical descent of the tracked plate centre.); Tracking coverage: 98.88 % (Percentage of repetition frames with available plate tracking.); Horizontal to descent ratio: 17.00 % (Full-repetition horizontal range relative to vertical descent distance.).",
+            "feedback": "Review horizontal movement during descent and ascent using the trajectory overlay.\n",
+            "evidence": {
+              "measurement_names": [
+                "horizontal_range",
+                "vertical_descent",
+                "tracking_coverage",
+                "horizontal_to_descent_ratio"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p006_c001",
+                "p007_c000",
+                "p006_c000"
+              ]
+            },
+            "uncertainties": [
+              "Plate centre is a proxy for the barbell axis. Camera alignment is not validated and the source does not define a numerical displacement tolerance.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Vertical bar path",
+            "standard": "A vertical barbell trajectory is mechanically efficient when working against gravity.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "horizontal_range",
+                  "value": 42.5,
+                  "unit": "px",
+                  "interpretation": "Horizontal range of the tracked plate centre during the repetition."
+                },
+                {
+                  "name": "vertical_descent",
+                  "value": 250.0,
+                  "unit": "px",
+                  "interpretation": "Vertical descent of the tracked plate centre."
+                },
+                {
+                  "name": "tracking_coverage",
+                  "value": 98.87640449438202,
+                  "unit": "%",
+                  "interpretation": "Percentage of repetition frames with available plate tracking."
+                },
+                {
+                  "name": "horizontal_to_descent_ratio",
+                  "value": 17.0,
+                  "unit": "%",
+                  "interpretation": "Full-repetition horizontal range relative to vertical descent distance."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p006_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 6,
+                  "pdf_page": 9
+                },
+                {
+                  "chunk_id": "p007_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 7,
+                  "pdf_page": 10
+                },
+                {
+                  "chunk_id": "p006_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 6,
+                  "pdf_page": 9
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 6,
+                  "pdf_page": 9
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 7,
+                  "pdf_page": 10
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "midfoot_alignment",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Barbell load, camera perspective and combined centre of mass are unknown. Projected offset alone cannot establish whether balance is appropriate.\n\nMeasured evidence: Midfoot rmse: 26.09 px (Root mean square horizontal offset between the plate centre and midfoot.); Maximum midfoot offset: 41.34 px (Largest absolute projected horizontal midfoot offset.); Midfoot coverage: 98.88 % (Percentage of repetition frames with available alignment measurements.).",
+            "feedback": "Review the projected bar path relative to the midfoot throughout the repetition.\n",
+            "evidence": {
+              "measurement_names": [
+                "midfoot_rmse",
+                "maximum_midfoot_offset",
+                "midfoot_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p008_c000",
+                "p010_c001",
+                "p010_c000"
+              ]
+            },
+            "uncertainties": [
+              "Barbell load and combined centre of mass are unknown. Midfoot and bar position are estimated from projected image coordinates.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Midfoot alignment",
+            "standard": "A heavily loaded barbell should remain balanced over the midfoot. Lighter loads may allow the barbell to be forward of the midfoot.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "midfoot_rmse",
+                  "value": 26.087377823969163,
+                  "unit": "px",
+                  "interpretation": "Root mean square horizontal offset between the plate centre and midfoot."
+                },
+                {
+                  "name": "maximum_midfoot_offset",
+                  "value": 41.33624744415283,
+                  "unit": "px",
+                  "interpretation": "Largest absolute projected horizontal midfoot offset."
+                },
+                {
+                  "name": "midfoot_coverage",
+                  "value": 98.87640449438202,
+                  "unit": "%",
+                  "interpretation": "Percentage of repetition frames with available alignment measurements."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p008_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 8,
+                  "pdf_page": 11
+                },
+                {
+                  "chunk_id": "p010_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 10,
+                  "pdf_page": 13
+                },
+                {
+                  "chunk_id": "p010_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 10,
+                  "pdf_page": 13
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 8,
+                  "pdf_page": 11
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 9,
+                  "pdf_page": 12
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 10,
+                  "pdf_page": 13
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 11,
+                  "pdf_page": 14
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "back_angle",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Torso inclination depends on body proportions, bar placement and movement phase. Temporal angle variation does not independently establish incorrect technique.\n\nMeasured evidence: Minimum back angle: 55.31 degrees (Minimum smoothed torso angle during the repetition.); Bottom back angle: 56.66 degrees (Smoothed torso angle at squat bottom.); Minimum ascent angle: 50.33 degrees (Minimum raw estimated torso angle during ascent.); Maximum ascent angle: 77.46 degrees (Maximum raw estimated torso angle during ascent.); Ascent angle range: 27.13 degrees (Range of estimated torso inclination during ascent.); Ascent angle std: 6.16 degrees (Overall variation in torso angle during ascent, not a direct instability measure.); Early ascent angle change: 4.65 degrees (The estimated torso becomes more upright between the bottom and early ascent frames.); Torso measurement coverage: 100.00 % (Percentage of ascent frames with available torso angle measurements.).",
+            "feedback": "Review changes in torso inclination during early ascent and throughout the repetition rather than targeting a fixed numerical angle.\n",
+            "evidence": {
+              "measurement_names": [
+                "minimum_back_angle",
+                "bottom_back_angle",
+                "minimum_ascent_angle",
+                "maximum_ascent_angle",
+                "ascent_angle_range",
+                "ascent_angle_std",
+                "early_ascent_angle_change",
+                "torso_measurement_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p035_c000",
+                "p022_c000",
+                "p009_c000"
+              ]
+            },
+            "uncertainties": [
+              "Appropriate torso inclination depends on body proportions and bar placement. Torso angle variation during ascent is expected and does not independently establish instability. No universal angle threshold is established.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Back angle",
+            "standard": "The torso should incline appropriately for the low-bar squat while maintaining balance and supporting effective hip drive.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "minimum_back_angle",
+                  "value": 55.311429934880636,
+                  "unit": "degrees",
+                  "interpretation": "Minimum smoothed torso angle during the repetition."
+                },
+                {
+                  "name": "bottom_back_angle",
+                  "value": 56.65951721178294,
+                  "unit": "degrees",
+                  "interpretation": "Smoothed torso angle at squat bottom."
+                },
+                {
+                  "name": "minimum_ascent_angle",
+                  "value": 50.33064144490717,
+                  "unit": "degrees",
+                  "interpretation": "Minimum raw estimated torso angle during ascent."
+                },
+                {
+                  "name": "maximum_ascent_angle",
+                  "value": 77.46193520378506,
+                  "unit": "degrees",
+                  "interpretation": "Maximum raw estimated torso angle during ascent."
+                },
+                {
+                  "name": "ascent_angle_range",
+                  "value": 27.131293758877888,
+                  "unit": "degrees",
+                  "interpretation": "Range of estimated torso inclination during ascent."
+                },
+                {
+                  "name": "ascent_angle_std",
+                  "value": 6.15618613881276,
+                  "unit": "degrees",
+                  "interpretation": "Overall variation in torso angle during ascent, not a direct instability measure."
+                },
+                {
+                  "name": "early_ascent_angle_change",
+                  "value": 4.649314465561794,
+                  "unit": "degrees",
+                  "interpretation": "The estimated torso becomes more upright between the bottom and early ascent frames."
+                },
+                {
+                  "name": "torso_measurement_coverage",
+                  "value": 100.0,
+                  "unit": "%",
+                  "interpretation": "Percentage of ascent frames with available torso angle measurements."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p035_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                },
+                {
+                  "chunk_id": "p022_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                },
+                {
+                  "chunk_id": "p009_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 9,
+                  "pdf_page": 12
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 9,
+                  "pdf_page": 12
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "hip_drive",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Projected hip and shoulder displacement describes early ascent coordination but does not independently establish correct hip drive.\n\nMeasured evidence: Hip rise: 17.09 px (Projected upward displacement of the hip during early ascent. Negative values indicate downward displacement.); Shoulder rise: 20.40 px (Projected upward displacement of the shoulder.); Relative hip shoulder rise: -3.31 px (The estimated shoulder has greater upward displacement than the hip centre.); Hip horizontal displacement: -44.44 px (Signed horizontal displacement of the hip in image coordinates.); Landmark pair coverage: 100.00 % (Percentage of early ascent frames with usable hip and shoulder landmarks.).",
+            "feedback": "Review the coordination of hip and shoulder movement during early ascent, paying attention to upward hip movement and torso inclination.\n",
+            "evidence": {
+              "measurement_names": [
+                "hip_rise",
+                "shoulder_rise",
+                "relative_hip_shoulder_rise",
+                "hip_horizontal_displacement",
+                "landmark_pair_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p023_c000",
+                "p035_c000",
+                "p035_c001"
+              ]
+            },
+            "uncertainties": [
+              "Hip and shoulder displacement is estimated from projected 2D landmarks during the first 25 percent of ascent. Relative displacement alone does not establish correct hip drive.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Hip drive",
+            "standard": "Drive the hips upward out of the bottom rather than initiating ascent by lifting the chest alone.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "hip_rise",
+                  "value": 17.086851596832275,
+                  "unit": "px",
+                  "interpretation": "Projected upward displacement of the hip during early ascent. Negative values indicate downward displacement."
+                },
+                {
+                  "name": "shoulder_rise",
+                  "value": 20.398972034454346,
+                  "unit": "px",
+                  "interpretation": "Projected upward displacement of the shoulder."
+                },
+                {
+                  "name": "relative_hip_shoulder_rise",
+                  "value": -3.3121204376220703,
+                  "unit": "px",
+                  "interpretation": "The estimated shoulder has greater upward displacement than the hip centre."
+                },
+                {
+                  "name": "hip_horizontal_displacement",
+                  "value": -44.44144821166992,
+                  "unit": "px",
+                  "interpretation": "Signed horizontal displacement of the hip in image coordinates."
+                },
+                {
+                  "name": "landmark_pair_coverage",
+                  "value": 100.0,
+                  "unit": "%",
+                  "interpretation": "Percentage of early ascent frames with usable hip and shoulder landmarks."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p023_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 23,
+                  "pdf_page": 26
+                },
+                {
+                  "chunk_id": "p035_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                },
+                {
+                  "chunk_id": "p035_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 23,
+                  "pdf_page": 26
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "foot_contact",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "numerical",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "Relative heel elevation indicates changes in estimated foot geometry but does not directly establish loss of floor contact.\n\nMeasured evidence: Baseline relative heel elevation: -2.17 px (Median relative heel elevation near the start of the repetition.); Peak relative heel change: 20.27 px (Maximum change in relative heel elevation compared with the initial baseline.); Minimum foot inclination: -3.04 degrees (Minimum projected heel-to-toe inclination.); Maximum foot inclination: 13.23 degrees (Maximum projected heel-to-toe inclination.); Heel landmark coverage: 100.00 % (Percentage of repetition frames with usable heel and toe landmarks.).",
+            "feedback": "Review the foot position at the timestamp of maximum relative heel elevation and verify whether the heel remains in contact with the floor.\n",
+            "evidence": {
+              "measurement_names": [
+                "baseline_relative_heel_elevation",
+                "peak_relative_heel_change",
+                "minimum_foot_inclination",
+                "maximum_foot_inclination",
+                "heel_landmark_coverage"
+              ],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p022_c001",
+                "p022_c000"
+              ]
+            },
+            "uncertainties": [
+              "Relative heel elevation is calculated from heel and toe landmarks. Changes may reflect foot movement, landmark estimation errors or camera perspective rather than actual loss of floor contact.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Foot contact",
+            "standard": "Maintain flat foot contact with the floor.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [
+                {
+                  "name": "baseline_relative_heel_elevation",
+                  "value": -2.1682119369506836,
+                  "unit": "px",
+                  "interpretation": "Median relative heel elevation near the start of the repetition."
+                },
+                {
+                  "name": "peak_relative_heel_change",
+                  "value": 20.271449089050293,
+                  "unit": "px",
+                  "interpretation": "Maximum change in relative heel elevation compared with the initial baseline."
+                },
+                {
+                  "name": "minimum_foot_inclination",
+                  "value": -3.0443189994563298,
+                  "unit": "degrees",
+                  "interpretation": "Minimum projected heel-to-toe inclination."
+                },
+                {
+                  "name": "maximum_foot_inclination",
+                  "value": 13.228720255847913,
+                  "unit": "degrees",
+                  "interpretation": "Maximum projected heel-to-toe inclination."
+                },
+                {
+                  "name": "heel_landmark_coverage",
+                  "value": 100.0,
+                  "unit": "%",
+                  "interpretation": "Percentage of repetition frames with usable heel and toe landmarks."
+                }
+              ],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p022_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                },
+                {
+                  "chunk_id": "p022_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 22,
+                  "pdf_page": 25
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "knee_alignment",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Use a front or oblique recording to inspect knee tracking.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p020_c000",
+                "p035_c000",
+                "p035_c001"
+              ]
+            },
+            "uncertainties": [
+              "Side-view measurements cannot reliably establish lateral knee alignment.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Knee alignment",
+            "standard": "Knees should track in the direction of the feet.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p020_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 20,
+                  "pdf_page": 23
+                },
+                {
+                  "chunk_id": "p035_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                },
+                {
+                  "chunk_id": "p035_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 19,
+                  "pdf_page": 22
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 20,
+                  "pdf_page": 23
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 35,
+                  "pdf_page": 38
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "stance",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Review stance using a front-view recording.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p014_c000",
+                "p020_c000",
+                "p014_c001"
+              ]
+            },
+            "uncertainties": [
+              "Stance width and toe orientation cannot be reliably measured from the current view.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Stance",
+            "standard": "Use an appropriate stance width and outward foot orientation for the low-bar squat.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p014_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 14,
+                  "pdf_page": 17
+                },
+                {
+                  "chunk_id": "p020_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 20,
+                  "pdf_page": 23
+                },
+                {
+                  "chunk_id": "p014_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 14,
+                  "pdf_page": 17
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 14,
+                  "pdf_page": 17
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 19,
+                  "pdf_page": 22
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 20,
+                  "pdf_page": 23
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "eye_gaze",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Verify gaze direction from a suitable recording.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p025_c000",
+                "p024_c000",
+                "p024_c001"
+              ]
+            },
+            "uncertainties": [
+              "Facial landmarks do not establish the actual direction of eye gaze.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Eye gaze",
+            "standard": "Maintain the downward gaze recommended for the low-bar squat.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p025_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 25,
+                  "pdf_page": 28
+                },
+                {
+                  "chunk_id": "p024_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 24,
+                  "pdf_page": 27
+                },
+                {
+                  "chunk_id": "p024_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 24,
+                  "pdf_page": 27
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 23,
+                  "pdf_page": 26
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 24,
+                  "pdf_page": 27
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 25,
+                  "pdf_page": 28
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 26,
+                  "pdf_page": 29
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "bar_placement",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Inspect bar placement using a clear view of the upper back.\n",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p013_c001",
+                "p030_c000",
+                "p029_c000"
+              ]
+            },
+            "uncertainties": [
+              "The required scapular anatomy is not represented by the extracted landmarks.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Bar placement",
+            "standard": "Position the bar below the spine of the scapula in the low-bar back squat.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p013_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 13,
+                  "pdf_page": 16
+                },
+                {
+                  "chunk_id": "p030_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 30,
+                  "pdf_page": 33
+                },
+                {
+                  "chunk_id": "p029_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 29,
+                  "pdf_page": 32
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 13,
+                  "pdf_page": 16
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 29,
+                  "pdf_page": 32
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 30,
+                  "pdf_page": 33
+                }
+              ]
+            }
+          },
+          {
+            "criterion_id": "rack_height",
+            "verdict": "cannot_assess",
+            "visual_assessability": "unavailable",
+            "evidence_basis": "insufficient",
+            "confidence": "low",
+            "visual_observation": "Visual inference was disabled.",
+            "explanation": "The current video analysis pipeline does not provide sufficient measurements for this criterion.",
+            "feedback": "Include the setup and unracking sequence in the recording.",
+            "evidence": {
+              "measurement_names": [],
+              "frame_ids": [],
+              "chunk_ids": [
+                "p027_c000",
+                "p026_c000",
+                "p027_c001"
+              ]
+            },
+            "uncertainties": [
+              "Rack setup and unracking have not been assessed.\n",
+              "2D projected geometry; camera perspective not validated",
+              "Plate centre is a barbell-axis proxy",
+              "Hip and knee joint centres are not hip crease and patella landmarks",
+              "Landmark quality scores and tracking coverage are not accuracy estimates",
+              "Raw 2D landmark estimates; camera motion and perspective not validated",
+              "Early ascent is first 25% of ascent frame interval, an engineering choice",
+              "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+              "No technique pass/fail thresholds applied"
+            ],
+            "criterion_name": "Rack height",
+            "standard": "Set the rack height to allow the lifter to receive the bar in the correct position.\n",
+            "timing": {
+              "start_frame": 137,
+              "bottom_frame": 180,
+              "end_frame": 225,
+              "start_time": 4.567,
+              "bottom_time": 6.0,
+              "end_time": 7.5,
+              "duration": 2.933,
+              "descent_duration": 1.4329999999999998,
+              "ascent_duration": 1.5
+            },
+            "validation_passed": true,
+            "resolved_evidence": {
+              "measurements": [],
+              "frames": [],
+              "retrieved_passage_citations": [
+                {
+                  "chunk_id": "p027_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 27,
+                  "pdf_page": 30
+                },
+                {
+                  "chunk_id": "p026_c000",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 26,
+                  "pdf_page": 29
+                },
+                {
+                  "chunk_id": "p027_c001",
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 27,
+                  "pdf_page": 30
+                }
+              ],
+              "skill_citations": [
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 26,
+                  "pdf_page": 29
+                },
+                {
+                  "document": "AI_Engineer_Hiring_Assignment.pdf",
+                  "reference_page": 27,
+                  "pdf_page": 30
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "statistics": {
+        "provider": "ollama",
+        "model": "qwen3-vl:2b-instruct",
+        "architecture": "selective_visual_grounded",
+        "rep_id": 2,
+        "retrieval_mode": "hybrid",
+        "images_included": false,
+        "image_count": 0,
+        "total_image_submissions": 0,
+        "successful_visual_requests": 0,
+        "failed_visual_requests": 0,
+        "document_chunk_count": 27,
+        "document_chunks_sent_to_vlm": 0,
+        "document_chunks_sent_to_reasoner": 0,
+        "criteria_count": 11,
+        "group_count": 0,
+        "preparation_seconds": 5.699999746866524e-06,
+        "inference_seconds": 0.0,
+        "visual_inference_seconds": 0.0,
+        "reasoning_inference_seconds": 0.0,
+        "assessment_build_seconds": 0.00045249999675434083,
+        "validation_seconds": 0.0003955000065616332,
+        "total_seconds": 0.0011454000050434843,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "fallback_used": false,
+        "groups": [],
+        "visual_observations": [],
+        "visual_failures": [],
+        "reasoning_enabled": false,
+        "reasoning_applied": false,
+        "reasoning_statistics": {
+          "model": null,
+          "eligible_criteria": 0,
+          "skipped_criteria": 0,
+          "requests": 0,
+          "successful_requests": 0,
+          "failed_requests": 0,
+          "successful_criteria": 0,
+          "unique_document_chunks_submitted": 0,
+          "document_chunk_references_submitted": 0,
+          "inference_seconds": 0.0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "batches": []
+        },
+        "reasoning_interpretations": [],
+        "reasoning_failures": [],
+        "reasoning_skipped": [],
+        "usage": null
+      }
+    }
+  ],
+  "warnings": [
+    "Reported and decoded frame counts differ.",
+    "Metadata reports 239 frames; 236 records processed. Cause unknown."
+  ],
+  "statistics": {
+    "stage_timings": {
+      "video_validation": 0.0579,
+      "pose_estimation": 5.6458,
+      "repetition_analysis": 0.2096,
+      "barbell_tracking": 14.2188,
+      "evidence_construction": 0.0019,
+      "temporal_analysis": 0.0027,
+      "keyframe_extraction": 0.5057,
+      "retrieval": 1.9284,
+      "assessment": 0.0122
+    },
+    "total_seconds": 22.6349
+  },
+  "artifacts": {
+    "annotated_video": "barbell_annotated.mp4",
+    "pose_data": "pose_data.json",
+    "rep_analysis": "rep_analysis.json",
+    "barbell_tracking": "barbell_tracking.json",
+    "evidence": "evidence.json",
+    "enriched_evidence": "evidence_enriched.json",
+    "keyframe_manifest": "keyframes/manifest.json"
+  }
+}

@@ -1,0 +1,2154 @@
+﻿
+========== tracking\barbell_detector.py ==========
+
+import cv2
+import numpy as np
+
+
+class BarbellDetector:
+
+    def __init__(
+        self,
+        min_visibility=0.5,
+        min_score=0.55,
+        min_margin=0.08
+    ):
+        self.min_visibility = min_visibility
+        self.min_score = min_score
+        self.min_margin = min_margin
+
+    # --------------------------------------------------
+    # 1. Landmark validation
+    # --------------------------------------------------
+
+    def valid_landmark(self, landmark):
+
+        if landmark is None:
+            return False
+
+        return (
+            landmark.get("visibility", 0) >= self.min_visibility
+            and landmark.get("presence", 1) >= self.min_visibility
+            and landmark.get("in_frame", True)
+            and np.isfinite(landmark.get("x", np.nan))
+            and np.isfinite(landmark.get("y", np.nan))
+        )
+
+    # --------------------------------------------------
+    # 2. Region of interest
+    # --------------------------------------------------
+
+    def get_roi(self, frame, landmarks, side):
+
+        shoulder = landmarks.get(f"{side}_shoulder")
+        hip = landmarks.get(f"{side}_hip")
+
+        if not self.valid_landmark(shoulder):
+            return None
+
+        if not self.valid_landmark(hip):
+            return None
+
+        sx = float(shoulder["x"])
+        sy = float(shoulder["y"])
+
+        hx = float(hip["x"])
+        hy = float(hip["y"])
+
+        torso_length = float(
+            np.hypot(sx - hx, sy - hy)
+        )
+
+        if torso_length < 10:
+            return None
+
+        height, width = frame.shape[:2]
+
+        # Search around the shoulder.
+        # Scale the search region using torso length
+        # rather than hardcoding pixel dimensions.
+
+        roi_radius = torso_length * 0.9
+
+        x1 = max(0, int(sx - roi_radius))
+        y1 = max(0, int(sy - roi_radius))
+
+        x2 = min(width, int(sx + roi_radius))
+        y2 = min(height, int(sy + roi_radius))
+
+        if x2 <= x1 or y2 <= y1:
+            return None
+
+        return {
+            "roi": [x1, y1, x2, y2],
+            "torso_length": torso_length
+        }
+
+    # --------------------------------------------------
+    # 3. Generate Hough Circle candidates
+    # --------------------------------------------------
+
+    def generate_candidates(
+        self,
+        frame,
+        roi,
+        torso_length
+    ):
+
+        x1, y1, x2, y2 = roi
+
+        cropped = frame[y1:y2, x1:x2]
+
+        if cropped.size == 0:
+            return []
+
+        gray = cv2.cvtColor(
+            cropped,
+            cv2.COLOR_BGR2GRAY
+        )
+
+        blurred = cv2.GaussianBlur(
+            gray,
+            (9, 9),
+            2
+        )
+
+        min_radius = max(
+            5,
+            int(torso_length * 0.20)
+        )
+
+        max_radius = min(
+            int(torso_length * 0.75),
+            min(gray.shape) // 2
+        )
+
+        if max_radius <= min_radius:
+            return []
+
+        circles = cv2.HoughCircles(
+            blurred,
+            cv2.HOUGH_GRADIENT,
+            dp=1.2,
+            minDist=max(10, torso_length * 0.25),
+            param1=100,
+            param2=30,
+            minRadius=min_radius,
+            maxRadius=max_radius
+        )
+
+        # Always initialize candidates.
+        candidates = []
+
+        # No circles is a valid detection outcome.
+        if circles is None:
+            return candidates
+
+        for circle in circles[0]:
+
+            cx, cy, radius = circle
+
+            # Convert ROI-local coordinates into
+            # original video frame coordinates.
+
+            candidates.append({
+                "x": float(cx + x1),
+                "y": float(cy + y1),
+                "radius": float(radius)
+            })
+
+        return candidates
+
+    # --------------------------------------------------
+    # 4. Score individual candidates
+    # --------------------------------------------------
+
+    def score_candidate(
+        self,
+        frame,
+        candidate,
+        shoulder,
+        torso_length
+    ):
+
+        gray = cv2.cvtColor(
+            frame,
+            cv2.COLOR_BGR2GRAY
+        )
+
+        cx = candidate["x"]
+        cy = candidate["y"]
+        radius = candidate["radius"]
+
+        if radius <= 0 or torso_length <= 0:
+            return None
+
+        height, width = gray.shape
+
+        x1 = max(0, int(cx - radius * 1.2))
+        x2 = min(width, int(cx + radius * 1.2))
+
+        y1 = max(0, int(cy - radius * 1.2))
+        y2 = min(height, int(cy + radius * 1.2))
+
+        patch = gray[y1:y2, x1:x2]
+
+        if patch.size == 0:
+            return None
+
+        yy, xx = np.ogrid[y1:y2, x1:x2]
+
+        distance = np.sqrt(
+            (xx - cx) ** 2 +
+            (yy - cy) ** 2
+        )
+
+        inner_mask = distance <= radius * 0.85
+
+        outer_mask = (
+            (distance >= radius * 1.02)
+            & (distance <= radius * 1.18)
+        )
+
+        inside = patch[inner_mask]
+        outside = patch[outer_mask]
+
+        if inside.size < 20 or outside.size < 20:
+            return None
+
+        # Reject heavily cropped candidates.
+
+        expected_area = np.pi * (radius * 0.85) ** 2
+
+        coverage = inside.size / expected_area
+
+        if coverage < 0.85:
+            return None
+
+        # Feature 1: Dark interior
+
+        dark_ratio = np.mean(inside < 80)
+
+        # Feature 2: Interior uniformity
+
+        uniformity = 1.0 - np.clip(
+            np.std(inside) / 80.0,
+            0.0,
+            1.0
+        )
+
+        # Feature 3: Contrast with surroundings
+
+        contrast = np.clip(
+            (np.mean(outside) - np.mean(inside))
+            / 100.0,
+            0.0,
+            1.0
+        )
+
+        # Feature 4: Shoulder proximity
+
+        shoulder_distance = np.hypot(
+            cx - shoulder["x"],
+            cy - shoulder["y"]
+        )
+
+        proximity = np.exp(
+            -shoulder_distance / torso_length
+        )
+
+        # Weighted candidate score
+
+        score = (
+            0.40 * dark_ratio
+            + 0.20 * uniformity
+            + 0.25 * contrast
+            + 0.15 * proximity
+        )
+
+        return {
+            **candidate,
+            "score": float(score),
+            "features": {
+                "dark_ratio": float(dark_ratio),
+                "uniformity": float(uniformity),
+                "contrast": float(contrast),
+                "proximity": float(proximity)
+            }
+        }
+
+    # --------------------------------------------------
+    # 5. Rank all candidates
+    # --------------------------------------------------
+
+    def rank_candidates(
+        self,
+        frame,
+        candidates,
+        landmarks,
+        side,
+        torso_length
+    ):
+
+        shoulder = landmarks.get(f"{side}_shoulder")
+
+        if not self.valid_landmark(shoulder):
+            return []
+
+        ranked = []
+
+        for candidate in candidates:
+
+            result = self.score_candidate(
+                frame,
+                candidate,
+                shoulder,
+                torso_length
+            )
+
+            if result is not None:
+                ranked.append(result)
+
+        ranked.sort(
+            key=lambda item: item["score"],
+            reverse=True
+        )
+
+        return ranked
+
+    # --------------------------------------------------
+    # 6. Select the most reliable candidate
+    # --------------------------------------------------
+
+    def select_candidate(self, ranked):
+
+        if not ranked:
+            return None
+
+        best = ranked[0]
+
+        # Reject weak detections.
+
+        if best["score"] < self.min_score:
+            return None
+
+        # Reject ambiguous detections.
+
+        if len(ranked) > 1:
+
+            second = ranked[1]
+
+            margin = (
+                best["score"] - second["score"]
+            )
+
+            if margin < self.min_margin:
+                return None
+
+        return best
+
+    # --------------------------------------------------
+    # 7. Main detection pipeline
+    # --------------------------------------------------
+
+    def detect(self, frame, landmarks, side):
+
+        if frame is None or frame.size == 0:
+            return None
+
+        if not landmarks:
+            return None
+
+        # Step 1: Obtain pose-guided ROI.
+
+        roi_result = self.get_roi(
+            frame,
+            landmarks,
+            side
+        )
+
+        if roi_result is None:
+            return None
+
+        roi = roi_result["roi"]
+
+        torso_length = roi_result["torso_length"]
+
+        # Step 2: Generate circle candidates.
+        # This always returns a list, even when empty.
+
+        candidates = self.generate_candidates(
+            frame,
+            roi,
+            torso_length
+        )
+
+        # Step 3: Rank candidates.
+        # ranked is ALWAYS initialized.
+
+        ranked = self.rank_candidates(
+            frame,
+            candidates,
+            landmarks,
+            side,
+            torso_length
+        )
+
+        # Step 4: Select the best candidate.
+        # Returns None if no reliable candidate exists.
+
+        best_candidate = self.select_candidate(
+            ranked
+        )
+
+        # Step 5: Return consistent output structure.
+
+        return {
+            "roi": roi,
+            "candidates": ranked,
+            "best_candidate": best_candidate,
+            "status": (
+                "detected"
+                if best_candidate is not None
+                else "uncertain"
+            )
+        }
+
+
+========== tracking\barbell_tracker.py ==========
+
+import math
+from collections import deque
+
+import cv2
+import numpy as np
+
+
+class BarbellTracker:
+    """
+    Hybrid Hough Circle + CSRT plate tracking.
+
+    Maintains a persistent radius reference to reduce
+    gradual scale drift and inconsistent reacquisition.
+
+    Thresholds are engineering parameters, not
+    biomechanical standards.
+    """
+
+    MIN_ANCHOR_RADIUS_RATIO = 0.75
+    MAX_ANCHOR_RADIUS_RATIO = 1.25
+
+    MIN_LOCAL_RADIUS_RATIO = 0.80
+    MAX_LOCAL_RADIUS_RATIO = 1.20
+
+    MAX_STEP_RADIUS_RATIO = 0.60
+
+    MAX_REFRESH_RADIUS_RATIO = 0.50
+
+    MAX_REACQUISITION_RADIUS_RATIO = 2.0
+
+    RADIUS_HISTORY_SIZE = 10
+
+    MAX_UNCONFIRMED_INTERVALS = 2
+
+    def __init__(
+        self,
+        detector,
+        interval=10,
+        detection_only=False,
+    ):
+
+        self.detector = detector
+        self.interval = max(1, interval)
+        self.detection_only = detection_only
+
+        self.tracker = None
+
+        self.last = None
+        self.last_frame = None
+
+        self.last_detection = None
+        self.confirmed_detection = None
+
+        self.radius_anchor = None
+
+        self.radius_history = deque(
+            maxlen=self.RADIUS_HISTORY_SIZE
+        )
+
+        self.last_refresh_attempt = None
+
+        self.lost_frames = 0
+
+    # --------------------------------------------------
+    # 1. Output helpers
+    # --------------------------------------------------
+
+    @staticmethod
+    def unavailable(reason):
+
+        return {
+            "x": None,
+            "y": None,
+            "radius": None,
+            "status": "unavailable",
+            "method": None,
+            "score": None,
+            "quality_reason": reason,
+        }
+
+    @staticmethod
+    def extract_position(candidate):
+
+        return {
+            key: float(candidate[key])
+            for key in ("x", "y", "radius")
+        }
+
+    # --------------------------------------------------
+    # 2. CSRT initialization
+    # --------------------------------------------------
+
+    def _initialize(self, frame, position):
+
+        factory = getattr(
+            cv2,
+            "TrackerCSRT_create",
+            None,
+        )
+
+        if factory is None:
+
+            factory = getattr(
+                getattr(cv2, "legacy", None),
+                "TrackerCSRT_create",
+                None,
+            )
+
+        if factory is None:
+
+            raise RuntimeError(
+                "CSRT requires "
+                "opencv-contrib-python"
+            )
+
+        height, width = frame.shape[:2]
+
+        x = position["x"]
+        y = position["y"]
+        r = position["radius"]
+
+        x1 = max(0, round(x - r))
+        y1 = max(0, round(y - r))
+
+        x2 = min(width, round(x + r))
+        y2 = min(height, round(y + r))
+
+        if x2 - x1 < 2 or y2 - y1 < 2:
+            return None
+
+        tracker = factory()
+
+        try:
+
+            success = tracker.init(
+                frame,
+                (
+                    x1,
+                    y1,
+                    x2 - x1,
+                    y2 - y1,
+                ),
+            )
+
+        except cv2.error:
+
+            return None
+
+        return (
+            tracker
+            if success is not False
+            else None
+        )
+
+    # --------------------------------------------------
+    # 3. Basic geometry validation
+    # --------------------------------------------------
+
+    @staticmethod
+    def validate_geometry(position, frame):
+
+        if position is None:
+            return False, "missing_position"
+
+        try:
+
+            x, y, radius = (
+                float(position[key])
+                for key in ("x", "y", "radius")
+            )
+
+        except (KeyError, TypeError, ValueError):
+
+            return False, "invalid_position"
+
+        if not all(
+            map(math.isfinite, (x, y, radius))
+        ):
+
+            return False, "non_finite_position"
+
+        if radius <= 0:
+
+            return False, "invalid_radius"
+
+        height, width = frame.shape[:2]
+
+        if not (
+            radius <= x <= width - radius
+            and radius <= y <= height - radius
+        ):
+
+            return False, "plate_outside_frame"
+
+        return True, None
+
+    # --------------------------------------------------
+    # 4. Persistent radius validation
+    # --------------------------------------------------
+
+    def validate_anchor(self, position):
+
+        if self.radius_anchor is None:
+
+            return True, None
+
+        ratio = (
+            position["radius"]
+            / self.radius_anchor
+        )
+
+        if not (
+            self.MIN_ANCHOR_RADIUS_RATIO
+            <= ratio
+            <= self.MAX_ANCHOR_RADIUS_RATIO
+        ):
+
+            return False, "radius_anchor_mismatch"
+
+        return True, None
+
+    def validate_local_radius(
+        self,
+        position,
+        reference,
+    ):
+
+        if reference is None:
+
+            return True, None
+
+        ratio = (
+            position["radius"]
+            / reference["radius"]
+        )
+
+        if not (
+            self.MIN_LOCAL_RADIUS_RATIO
+            <= ratio
+            <= self.MAX_LOCAL_RADIUS_RATIO
+        ):
+
+            return False, "local_radius_change"
+
+        return True, None
+
+    # --------------------------------------------------
+    # 5. Position validation
+    # --------------------------------------------------
+
+    @staticmethod
+    def distance(first, second):
+
+        return math.hypot(
+            first["x"] - second["x"],
+            first["y"] - second["y"],
+        )
+
+    def validate_motion(
+        self,
+        position,
+        reference,
+        frame_gap=1,
+        reacquisition=False,
+    ):
+
+        if reference is None:
+
+            return True, None
+
+        scale = (
+            self.radius_anchor
+            or reference["radius"]
+        )
+
+        frame_gap = max(1, frame_gap)
+
+        allowed_ratio = (
+            self.MAX_STEP_RADIUS_RATIO
+            * frame_gap
+        )
+
+        if reacquisition:
+
+            allowed_ratio = min(
+                allowed_ratio,
+                self.MAX_REACQUISITION_RADIUS_RATIO,
+            )
+
+        maximum_distance = (
+            allowed_ratio * scale
+        )
+
+        if (
+            self.distance(position, reference)
+            > maximum_distance
+        ):
+
+            return False, "implausible_displacement"
+
+        return True, None
+
+    # --------------------------------------------------
+    # 6. Validate CSRT prediction
+    # --------------------------------------------------
+
+    def validate_prediction(
+        self,
+        position,
+        frame,
+        frame_id,
+    ):
+
+        valid, reason = self.validate_geometry(
+            position,
+            frame,
+        )
+
+        if not valid:
+            return valid, reason
+
+        valid, reason = self.validate_anchor(
+            position
+        )
+
+        if not valid:
+            return valid, reason
+
+        valid, reason = self.validate_local_radius(
+            position,
+            self.last,
+        )
+
+        if not valid:
+            return valid, reason
+
+        frame_gap = (
+            frame_id - self.last_frame
+            if self.last_frame is not None
+            else 1
+        )
+
+        return self.validate_motion(
+            position,
+            self.last,
+            frame_gap=frame_gap,
+        )
+
+    def predict(self, frame, frame_id):
+
+        if self.tracker is None:
+
+            return None, "tracker_not_initialized"
+
+        try:
+
+            success, bbox = self.tracker.update(
+                frame
+            )
+
+        except cv2.error:
+
+            return None, "tracker_update_error"
+
+        if not success:
+
+            return None, "tracker_update_failed"
+
+        x, y, width, height = bbox
+
+        if min(width, height) <= 0:
+
+            return None, "invalid_tracker_bbox"
+
+        aspect_ratio = (
+            min(width, height)
+            / max(width, height)
+        )
+
+        if aspect_ratio < 0.75:
+
+            return None, "tracker_bbox_distortion"
+
+        position = {
+            "x": float(x + width / 2),
+            "y": float(y + height / 2),
+            "radius": float(
+                (width + height) / 4
+            ),
+        }
+
+        valid, reason = self.validate_prediction(
+            position,
+            frame,
+            frame_id,
+        )
+
+        if not valid:
+
+            return None, reason
+
+        return position, None
+
+    # --------------------------------------------------
+    # 7. Validate Hough detection
+    # --------------------------------------------------
+
+    def validate_detection(
+        self,
+        candidate,
+        frame,
+        frame_id,
+        predicted=None,
+    ):
+
+        valid, reason = self.validate_geometry(
+            candidate,
+            frame,
+        )
+
+        if not valid:
+            return valid, reason
+
+        valid, reason = self.validate_anchor(
+            candidate
+        )
+
+        if not valid:
+            return valid, reason
+
+        # During normal tracking, require agreement
+        # between the detector and CSRT prediction.
+
+        if predicted is not None:
+
+            scale = (
+                self.radius_anchor
+                or predicted["radius"]
+            )
+
+            disagreement = self.distance(
+                candidate,
+                predicted,
+            )
+
+            if (
+                disagreement
+                > self.MAX_REFRESH_RADIUS_RATIO
+                * scale
+            ):
+
+                return (
+                    False,
+                    "detector_tracker_disagreement",
+                )
+
+        # The last accepted position survives
+        # temporary tracking loss.
+
+        frame_gap = (
+            frame_id - self.last_frame
+            if self.last_frame is not None
+            else 1
+        )
+
+        return self.validate_motion(
+            candidate,
+            self.last,
+            frame_gap=frame_gap,
+            reacquisition=True,
+        )
+
+    # --------------------------------------------------
+    # 8. Accept confirmed detection
+    # --------------------------------------------------
+
+    def accept_detection(
+        self,
+        candidate,
+        frame,
+        frame_id,
+    ):
+
+        position = self.extract_position(
+            candidate
+        )
+
+        radius = position["radius"]
+
+        # Freeze the initial anchor for the recording.
+        # Never update it using CSRT predictions.
+
+        if self.radius_anchor is None:
+
+            self.radius_anchor = radius
+
+        self.radius_history.append(radius)
+
+        self.confirmed_detection = (
+            position.copy()
+        )
+
+        self.last_detection = frame_id
+
+        self.last = position.copy()
+        self.last_frame = frame_id
+
+        self.lost_frames = 0
+
+        self.tracker = (
+            None
+            if self.detection_only
+            else self._initialize(
+                frame,
+                position,
+            )
+        )
+
+        return {
+            **position,
+
+            "status": "detected",
+
+            "method": "hough_circle",
+
+            "score": float(
+                candidate["score"]
+            ),
+
+            "quality_reason": (
+                "confirmed_detection"
+            ),
+
+            "radius_anchor": float(
+                self.radius_anchor
+            ),
+
+            "confirmed_radius_median": float(
+                np.median(
+                    self.radius_history
+                )
+            ),
+
+            "frames_since_detection": 0,
+        }
+
+    # --------------------------------------------------
+    # 9. Accept tracked observation
+    # --------------------------------------------------
+
+    def accept_prediction(
+        self,
+        position,
+        frame_id,
+        reason="validated_prediction",
+    ):
+
+        self.last = position.copy()
+        self.last_frame = frame_id
+
+        self.lost_frames = 0
+
+        return {
+            **position,
+
+            "status": "tracked",
+
+            "method": "csrt",
+
+            "score": None,
+
+            "quality_reason": reason,
+
+            "radius_anchor": float(
+                self.radius_anchor
+            ),
+
+            "confirmed_radius_median": float(
+                np.median(
+                    self.radius_history
+                )
+            ),
+
+            "frames_since_detection": (
+                frame_id - self.last_detection
+            ),
+        }
+
+    # --------------------------------------------------
+    # 10. Tracking loss
+    # --------------------------------------------------
+
+    def mark_unavailable(self, reason):
+
+        self.tracker = None
+
+        self.lost_frames += 1
+
+        # Do NOT clear:
+        # - radius_anchor
+        # - last accepted position
+        # - last confirmed detection
+
+        result = self.unavailable(reason)
+
+        result["radius_anchor"] = (
+            self.radius_anchor
+        )
+
+        result["lost_frames"] = (
+            self.lost_frames
+        )
+
+        return result
+
+    # --------------------------------------------------
+    # 11. Main tracking pipeline
+    # --------------------------------------------------
+
+    def update(
+        self,
+        frame,
+        landmarks,
+        side,
+        frame_id,
+    ):
+
+        predicted = None
+
+        prediction_reason = (
+            "detection_only"
+        )
+
+        if not self.detection_only:
+
+            predicted, prediction_reason = (
+                self.predict(
+                    frame,
+                    frame_id,
+                )
+            )
+
+        refresh_due = (
+            self.last_refresh_attempt is None
+            or frame_id
+            - self.last_refresh_attempt
+            >= self.interval
+        )
+
+        refresh = (
+            self.detection_only
+            or predicted is None
+            or self.last_detection is None
+            or refresh_due
+        )
+
+        if refresh:
+
+            self.last_refresh_attempt = (
+                frame_id
+            )
+
+            result = (
+                self.detector.detect(
+                    frame,
+                    landmarks,
+                    side,
+                )
+                if landmarks
+                else None
+            )
+
+            candidate = (
+                result.get("best_candidate")
+                if result
+                else None
+            )
+
+            if candidate is not None:
+
+                valid, reason = (
+                    self.validate_detection(
+                        candidate,
+                        frame,
+                        frame_id,
+                        predicted,
+                    )
+                )
+
+                if valid:
+
+                    return self.accept_detection(
+                        candidate,
+                        frame,
+                        frame_id,
+                    )
+
+                # Conflicting detection:
+                # neither observation is trusted.
+
+                return self.mark_unavailable(
+                    reason
+                )
+
+            # A missed detection does not necessarily
+            # invalidate an otherwise valid tracker.
+            # Allow a bounded confirmation gap.
+
+            if (
+                predicted is not None
+                and self.last_detection is not None
+                and not self.detection_only
+            ):
+
+                age = (
+                    frame_id
+                    - self.last_detection
+                )
+
+                maximum_age = (
+                    self.interval
+                    * self.MAX_UNCONFIRMED_INTERVALS
+                )
+
+                if age < maximum_age:
+
+                    return self.accept_prediction(
+                        predicted,
+                        frame_id,
+                        reason=(
+                            "refresh_missed_"
+                            "prediction_retained"
+                        ),
+                    )
+
+            return self.mark_unavailable(
+                prediction_reason
+                or "detection_confirmation_expired"
+            )
+
+        if predicted is None:
+
+            return self.mark_unavailable(
+                prediction_reason
+                or "prediction_unavailable"
+            )
+
+        age = (
+            frame_id - self.last_detection
+        )
+
+        if age >= (
+            self.interval
+            * self.MAX_UNCONFIRMED_INTERVALS
+        ):
+
+            return self.mark_unavailable(
+                "detection_confirmation_expired"
+            )
+
+        return self.accept_prediction(
+            predicted,
+            frame_id,
+        )
+
+
+========== tracking\plate_initializer.py ==========
+
+import math
+
+import numpy as np
+
+
+class PlateInitializer:
+    """
+    Multi-frame plate hypothesis confirmation.
+
+    Scores are heuristic ranking scores,
+    not calibrated probabilities.
+    """
+
+    def __init__(
+        self,
+        min_hits=3,
+        window_frames=20,
+        min_score=0.55,
+        radius_tolerance=0.20,
+        min_margin=0.08,
+    ):
+        self.min_hits = min_hits
+        self.window_frames = window_frames
+        self.min_score = min_score
+        self.radius_tolerance = radius_tolerance
+        self.min_margin = min_margin
+
+        self.hypotheses = []
+        self.last_frame_id = None
+
+    def reset(self):
+        self.hypotheses.clear()
+        self.last_frame_id = None
+
+    def valid_candidate(self, candidate):
+        try:
+            x = float(candidate["x"])
+            y = float(candidate["y"])
+            radius = float(candidate["radius"])
+            score = float(candidate["score"])
+
+        except (KeyError, TypeError, ValueError):
+            return False
+
+        return (
+            all(
+                math.isfinite(v)
+                for v in (x, y, radius, score)
+            )
+            and radius > 0
+            and score >= self.min_score
+        )
+
+    def association_cost(
+        self,
+        candidate,
+        hypothesis,
+        frame_id,
+    ):
+        observations = hypothesis["observations"]
+
+        previous = observations[-1]
+
+        radius_reference = float(
+            np.median([
+                item["radius"]
+                for item in observations
+            ])
+        )
+
+        radius_error = abs(
+            candidate["radius"]
+            / radius_reference
+            - 1.0
+        )
+
+        if radius_error > self.radius_tolerance:
+            return None
+
+        frame_gap = (
+            frame_id - previous["frame_id"]
+        )
+
+        if frame_gap <= 0:
+            return None
+
+        displacement = math.hypot(
+            candidate["x"] - previous["x"],
+            candidate["y"] - previous["y"],
+        )
+
+        maximum_displacement = (
+            radius_reference
+            * min(1.5, 0.35 * frame_gap)
+        )
+
+        if displacement > maximum_displacement:
+            return None
+
+        return (
+            radius_error
+            + displacement / radius_reference
+        )
+
+    def prune(self, frame_id):
+        active = []
+
+        for hypothesis in self.hypotheses:
+            observations = [
+                item
+                for item in hypothesis["observations"]
+                if (
+                    frame_id - item["frame_id"]
+                    < self.window_frames
+                )
+            ]
+
+            if observations:
+                hypothesis["observations"] = (
+                    observations
+                )
+
+                active.append(hypothesis)
+
+        self.hypotheses = active
+
+    def summarize(self, hypothesis):
+        observations = hypothesis["observations"]
+
+        radii = np.asarray([
+            item["radius"]
+            for item in observations
+        ])
+
+        scores = np.asarray([
+            item["score"]
+            for item in observations
+        ])
+
+        edge_scores = np.asarray([
+            item.get("edge_support", 0.0)
+            for item in observations
+        ])
+
+        hits = len(observations)
+
+        median_radius = float(np.median(radii))
+
+        radius_cv = float(
+            np.std(radii) / np.mean(radii)
+        )
+
+        consistency = max(
+            0.0,
+            1.0 - radius_cv
+        )
+
+        support = min(
+            hits / self.min_hits,
+            1.0,
+        )
+
+        score = (
+            0.45 * float(np.mean(scores))
+            + 0.20 * consistency
+            + 0.20 * support
+            + 0.15 * float(np.mean(edge_scores))
+        )
+
+        return {
+            "hits": hits,
+            "median_radius": median_radius,
+            "radius_cv": radius_cv,
+            "mean_detector_score": float(
+                np.mean(scores)
+            ),
+            "mean_edge_support": float(
+                np.mean(edge_scores)
+            ),
+            "hypothesis_score": score,
+            "latest": observations[-1],
+        }
+
+    def update(self, candidates, frame_id):
+        if (
+            self.last_frame_id is not None
+            and frame_id <= self.last_frame_id
+        ):
+            raise ValueError(
+                "Frame IDs must increase"
+            )
+
+        self.last_frame_id = frame_id
+
+        self.prune(frame_id)
+
+        candidates = [
+            candidate
+            for candidate in candidates
+            if self.valid_candidate(candidate)
+        ]
+
+        candidates.sort(
+            key=lambda item: item["score"],
+            reverse=True,
+        )
+
+        matched = set()
+
+        for candidate in candidates:
+            observation = {
+                **candidate,
+                "frame_id": frame_id,
+            }
+
+            associations = []
+
+            for index, hypothesis in enumerate(
+                self.hypotheses
+            ):
+                if index in matched:
+                    continue
+
+                cost = self.association_cost(
+                    candidate,
+                    hypothesis,
+                    frame_id,
+                )
+
+                if cost is not None:
+                    associations.append(
+                        (cost, index)
+                    )
+
+            if associations:
+                _, index = min(associations)
+
+                self.hypotheses[index][
+                    "observations"
+                ].append(observation)
+
+                matched.add(index)
+
+            else:
+                self.hypotheses.append({
+                    "observations": [observation]
+                })
+
+                matched.add(
+                    len(self.hypotheses) - 1
+                )
+
+        summaries = [
+            self.summarize(hypothesis)
+            for hypothesis in self.hypotheses
+        ]
+
+        eligible = [
+            item
+            for item in summaries
+            if (
+                item["hits"] >= self.min_hits
+                and item["latest"]["frame_id"]
+                == frame_id
+            )
+        ]
+
+        eligible.sort(
+            key=lambda item: item[
+                "hypothesis_score"
+            ],
+            reverse=True,
+        )
+
+        if not eligible:
+            return {
+                "status": "unconfirmed",
+                "candidate": None,
+                "reason": "insufficient_support",
+                "hypotheses": summaries,
+            }
+
+        best = eligible[0]
+
+        if len(eligible) > 1:
+            margin = (
+                best["hypothesis_score"]
+                - eligible[1]["hypothesis_score"]
+            )
+
+            if margin < self.min_margin:
+                return {
+                    "status": "unconfirmed",
+                    "candidate": None,
+                    "reason": "ambiguous_hypotheses",
+                    "hypotheses": summaries,
+                }
+
+        return {
+            "status": "confirmed",
+            "candidate": best["latest"].copy(),
+            "radius_anchor": best["median_radius"],
+            "confirmation_hits": best["hits"],
+            "hypothesis_score": best[
+                "hypothesis_score"
+            ],
+            "reason": "multi_frame_support",
+            "hypotheses": summaries,
+        }
+
+
+========== scripts\test_tracking_safeguards.py ==========
+
+import argparse
+import json
+import math
+import time
+
+from collections import Counter
+from pathlib import Path
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+from tracking.barbell_detector import (
+    BarbellDetector,
+)
+
+from tracking.barbell_tracker import (
+    BarbellTracker as TrackerV2,
+)
+
+from tracking.barbell_tracker_v1 import (
+    BarbellTracker as TrackerV1,
+)
+
+
+def run_tracker(
+    tracker_class,
+    video_path,
+    pose_data,
+    output_dir,
+    name,
+):
+
+    records = {
+        record["frame_id"]: record
+        for record in pose_data["frames"]
+    }
+
+    side = pose_data["selected_side"]
+
+    tracker = tracker_class(
+        BarbellDetector(),
+        interval=10,
+        detection_only=False,
+    )
+
+    cap = cv2.VideoCapture(
+        str(video_path)
+    )
+
+    if not cap.isOpened():
+
+        raise RuntimeError(
+            f"Cannot open {video_path}"
+        )
+
+    fps = cap.get(cv2.CAP_PROP_FPS)
+
+    width = int(
+        cap.get(cv2.CAP_PROP_FRAME_WIDTH)
+    )
+
+    height = int(
+        cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
+    )
+
+    if (
+        not math.isfinite(fps)
+        or fps <= 0
+        or min(width, height) <= 0
+    ):
+
+        cap.release()
+
+        raise RuntimeError(
+            "Invalid video metadata"
+        )
+
+    video_output = (
+        output_dir
+        / f"{name}_annotated.mp4"
+    )
+
+    writer = cv2.VideoWriter(
+        str(video_output),
+        cv2.VideoWriter_fourcc(*"mp4v"),
+        fps,
+        (width, height),
+    )
+
+    if not writer.isOpened():
+
+        cap.release()
+        writer.release()
+
+        raise RuntimeError(
+            "Cannot initialize video writer"
+        )
+
+    rows = []
+
+    elapsed = 0.0
+
+    try:
+
+        while True:
+
+            success, frame = cap.read()
+
+            if not success:
+                break
+
+            frame_id = len(rows)
+
+            if frame_id not in records:
+
+                raise RuntimeError(
+                    f"Missing pose frame "
+                    f"{frame_id}"
+                )
+
+            record = records[frame_id]
+
+            start = time.perf_counter()
+
+            plate = tracker.update(
+                frame,
+                record.get("landmarks") or {},
+                side,
+                frame_id,
+            )
+
+            elapsed += (
+                time.perf_counter() - start
+            )
+
+            row = {
+                "frame_id": frame_id,
+
+                "timestamp_ms": (
+                    record["timestamp_ms"]
+                ),
+
+                **plate,
+            }
+
+            rows.append(row)
+
+            if plate["x"] is not None:
+
+                center = (
+                    round(plate["x"]),
+                    round(plate["y"]),
+                )
+
+                radius = round(
+                    plate["radius"]
+                )
+
+                color = (
+                    (0, 255, 0)
+                    if plate["status"]
+                    == "detected"
+                    else (0, 200, 255)
+                )
+
+                cv2.circle(
+                    frame,
+                    center,
+                    radius,
+                    color,
+                    2,
+                )
+
+                cv2.circle(
+                    frame,
+                    center,
+                    4,
+                    color,
+                    -1,
+                )
+
+            cv2.putText(
+                frame,
+                f"{name}: {plate['status']}",
+                (10, 30),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (255, 255, 255),
+                2,
+            )
+
+            if plate["radius"] is not None:
+
+                cv2.putText(
+                    frame,
+                    (
+                        f"Radius: "
+                        f"{plate['radius']:.1f}px"
+                    ),
+                    (10, 60),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.6,
+                    (255, 255, 255),
+                    2,
+                )
+
+            writer.write(frame)
+
+    finally:
+
+        cap.release()
+        writer.release()
+
+    if len(rows) != len(records):
+
+        raise RuntimeError(
+            "Video and pose frame counts differ"
+        )
+
+    if not rows:
+
+        raise RuntimeError(
+            "No frames processed"
+        )
+
+    return {
+        "name": name,
+        "tracking_seconds": elapsed,
+        "frames": rows,
+        "annotated_video": str(video_output),
+    }
+
+
+def summarize(result):
+
+    rows = result["frames"]
+
+    valid = [
+        row for row in rows
+        if row["x"] is not None
+    ]
+
+    counts = Counter(
+        row["status"]
+        for row in rows
+    )
+
+    reasons = Counter(
+        row.get("quality_reason")
+        for row in rows
+        if row["status"] == "unavailable"
+        and row.get("quality_reason")
+    )
+
+    radii = np.asarray(
+        [
+            row["radius"]
+            for row in valid
+        ],
+        dtype=float,
+    )
+
+    detected = [
+        row for row in valid
+        if row["status"] == "detected"
+    ]
+
+    anchor = (
+        detected[0]["radius"]
+        if detected
+        else None
+    )
+
+    adjacent_jumps = []
+
+    reacquisition_jumps = []
+
+    previous = None
+
+    for row in valid:
+
+        if previous is not None:
+
+            gap = (
+                row["frame_id"]
+                - previous["frame_id"]
+            )
+
+            jump = math.hypot(
+                row["x"] - previous["x"],
+                row["y"] - previous["y"],
+            )
+
+            if gap == 1:
+
+                adjacent_jumps.append(jump)
+
+            else:
+
+                reacquisition_jumps.append({
+                    "frame_id": row["frame_id"],
+                    "frame_gap": gap,
+                    "distance_px": jump,
+                })
+
+        previous = row
+
+    elapsed = result["tracking_seconds"]
+
+    return {
+        "frame_count": len(rows),
+
+        "valid_frames": len(valid),
+
+        "coverage": (
+            len(valid) / len(rows)
+        ),
+
+        "counts": dict(counts),
+
+        "tracking_seconds": elapsed,
+
+        "tracking_fps": (
+            len(rows) / elapsed
+            if elapsed > 0
+            else None
+        ),
+
+        "initial_detected_radius": anchor,
+
+        "minimum_radius": (
+            float(np.min(radii))
+            if len(radii)
+            else None
+        ),
+
+        "maximum_radius": (
+            float(np.max(radii))
+            if len(radii)
+            else None
+        ),
+
+        "median_radius": (
+            float(np.median(radii))
+            if len(radii)
+            else None
+        ),
+
+        "radius_std": (
+            float(np.std(radii))
+            if len(radii)
+            else None
+        ),
+
+        "radius_cv": (
+            float(
+                np.std(radii)
+                / np.mean(radii)
+            )
+            if len(radii)
+            and np.mean(radii) > 0
+            else None
+        ),
+
+        "minimum_anchor_ratio": (
+            float(np.min(radii) / anchor)
+            if len(radii) and anchor
+            else None
+        ),
+
+        "maximum_anchor_ratio": (
+            float(np.max(radii) / anchor)
+            if len(radii) and anchor
+            else None
+        ),
+
+        "largest_adjacent_jump_px": (
+            max(adjacent_jumps)
+            if adjacent_jumps
+            else None
+        ),
+
+        "reacquisition_jumps": (
+            reacquisition_jumps
+        ),
+
+        "unavailable_reasons": dict(reasons),
+    }
+
+
+def plot_comparison(
+    v1,
+    v2,
+    output_dir,
+):
+
+    fig, axes = plt.subplots(
+        4,
+        1,
+        figsize=(15, 12),
+        sharex=True,
+    )
+
+    for result, color in (
+        (v1, "tab:red"),
+        (v2, "tab:green"),
+    ):
+
+        rows = result["frames"]
+
+        frames = [
+            row["frame_id"]
+            for row in rows
+        ]
+
+        name = result["name"]
+
+        for axis, field in zip(
+            axes[:3],
+            ("radius", "x", "y"),
+        ):
+
+            values = np.asarray(
+                [
+                    row.get(field)
+                    for row in rows
+                ],
+                dtype=float,
+            )
+
+            axis.plot(
+                frames,
+                values,
+                color=color,
+                label=name,
+                alpha=0.8,
+            )
+
+        availability = [
+            int(row["x"] is not None)
+            for row in rows
+        ]
+
+        axes[3].step(
+            frames,
+            availability,
+            where="post",
+            color=color,
+            label=name,
+            alpha=0.7,
+        )
+
+    anchor = next(
+        (
+            row["radius_anchor"]
+            for row in v2["frames"]
+            if row.get("radius_anchor")
+            is not None
+        ),
+        None,
+    )
+
+    if anchor is not None:
+
+        axes[0].axhline(
+            anchor,
+            color="black",
+            linestyle="--",
+            label="V2 radius anchor",
+        )
+
+        axes[0].axhspan(
+            anchor
+            * TrackerV2.MIN_ANCHOR_RADIUS_RATIO,
+
+            anchor
+            * TrackerV2.MAX_ANCHOR_RADIUS_RATIO,
+
+            color="green",
+            alpha=0.08,
+            label="V2 permitted radius range",
+        )
+
+    axes[0].set_ylabel("Radius (px)")
+    axes[1].set_ylabel("Plate X (px)")
+    axes[2].set_ylabel("Plate Y (px)")
+
+    axes[3].set_ylabel("Availability")
+    axes[3].set_yticks([0, 1])
+
+    axes[3].set_yticklabels(
+        ["Unavailable", "Available"]
+    )
+
+    axes[3].set_xlabel("Frame ID")
+
+    for axis in axes:
+
+        axis.legend(loc="best")
+        axis.grid(alpha=0.2)
+
+    fig.suptitle(
+        "Barbell Tracking V1 vs V2"
+    )
+
+    fig.tight_layout()
+
+    fig.savefig(
+        output_dir
+        / "tracking_comparison.png",
+        dpi=150,
+    )
+
+    plt.close(fig)
+
+
+def main():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--video",
+        required=True,
+    )
+
+    parser.add_argument(
+        "--pose",
+        required=True,
+    )
+
+    parser.add_argument(
+        "--output",
+        required=True,
+    )
+
+    args = parser.parse_args()
+
+    video_path = Path(args.video)
+
+    pose_path = Path(args.pose)
+
+    output_dir = Path(args.output)
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    with pose_path.open(
+        encoding="utf-8"
+    ) as file:
+
+        pose_data = json.load(file)
+
+    print("Running tracker V1...")
+
+    v1 = run_tracker(
+        TrackerV1,
+        video_path,
+        pose_data,
+        output_dir,
+        "v1",
+    )
+
+    print("Running tracker V2...")
+
+    v2 = run_tracker(
+        TrackerV2,
+        video_path,
+        pose_data,
+        output_dir,
+        "v2",
+    )
+
+    summary_v1 = summarize(v1)
+    summary_v2 = summarize(v2)
+
+    comparison = {
+        "video": str(video_path),
+
+        "pose": str(pose_path),
+
+        "v1": summary_v1,
+
+        "v2": summary_v2,
+    }
+
+    # Verify that every accepted V2 observation
+    # respects the persistent radius anchor.
+
+    for row in v2["frames"]:
+
+        if row["x"] is None:
+            continue
+
+        ratio = (
+            row["radius"]
+            / row["radius_anchor"]
+        )
+
+        assert (
+            TrackerV2.MIN_ANCHOR_RADIUS_RATIO
+            - 1e-9
+            <= ratio
+            <= TrackerV2.MAX_ANCHOR_RADIUS_RATIO
+            + 1e-9
+        ), (
+            f"Radius anchor violation at "
+            f"frame {row['frame_id']}"
+        )
+
+    for name, data in (
+        ("tracking_comparison", comparison),
+        ("tracking_v1", v1),
+        ("tracking_v2", v2),
+    ):
+
+        with (
+            output_dir / f"{name}.json"
+        ).open("w", encoding="utf-8") as file:
+
+            json.dump(
+                data,
+                file,
+                indent=2,
+                allow_nan=False,
+            )
+
+    plot_comparison(
+        v1,
+        v2,
+        output_dir,
+    )
+
+    print(
+        json.dumps(
+            comparison,
+            indent=2,
+        )
+    )
+
+    print(
+        "\nRadius anchor invariant: PASSED"
+    )
+
+    print(
+        f"Results saved to: {output_dir}"
+    )
+
+
+if __name__ == "__main__":
+    main()
+

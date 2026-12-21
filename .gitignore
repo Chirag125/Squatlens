@@ -45,3 +45,12 @@ Thumbs.db
 
 # Hiring assignment document
 AI_Engineer_Hiring_Assignment.pdf
+
+
+
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+node_modules/

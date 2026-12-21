@@ -101,11 +101,13 @@ class RulesEngine:
 
         return result
 
+    
     def assess(self, evidence):
 
         result = self._base_result(evidence)
 
         mode = evidence["assessment_mode"]
+        criterion_id = evidence["criterion_id"]
 
         if mode == "unavailable":
 
@@ -117,7 +119,18 @@ class RulesEngine:
 
             return result
 
-        if not evidence["all_paths_available"]:
+        partial_evidence_criteria = {
+            "vertical_bar_path",
+            "midfoot_alignment",
+        }
+
+        # Only criteria supporting partial evidence
+        # bypass the all-fields-required check.
+
+        if (
+            criterion_id not in partial_evidence_criteria
+            and not evidence["all_paths_available"]
+        ):
 
             return self._insufficient(
                 result,
@@ -125,9 +138,7 @@ class RulesEngine:
                 "or unavailable.",
             )
 
-        handler = self.handlers.get(
-            evidence["criterion_id"]
-        )
+        handler = self.handlers.get(criterion_id)
 
         if handler is None:
 
@@ -234,26 +245,74 @@ class RulesEngine:
                 "Invalid early ascent interval.",
             )
 
-        if relative > 0:
+       
+        if hip < 0 and shoulder < 0:
 
-            interpretation = (
-                "The estimated hip centre has greater "
-                "upward displacement than the shoulder."
-            )
+            if relative > 0:
+                interpretation = (
+                    "Both estimated landmarks move downward. "
+                    "The hip moves downward less than "
+                    "the shoulder."
+                )
 
-        elif relative < 0:
+            elif relative < 0:
+                interpretation = (
+                    "Both estimated landmarks move downward. "
+                    "The hip moves downward more than "
+                    "the shoulder."
+                )
 
-            interpretation = (
-                "The estimated shoulder has greater "
-                "upward displacement than the hip centre."
-            )
+            else:
+                interpretation = (
+                    "Both estimated landmarks have equal "
+                    "downward displacement."
+                )
+
+        elif hip >= 0 and shoulder >= 0:
+
+            if relative > 0:
+                interpretation = (
+                    "The estimated hip centre has greater "
+                    "upward displacement than the shoulder."
+                )
+
+            elif relative < 0:
+                interpretation = (
+                    "The estimated shoulder has greater "
+                    "upward displacement than the hip centre."
+                )
+
+            else:
+                interpretation = (
+                    "The estimated hip and shoulder have "
+                    "equal vertical displacement."
+                )
 
         else:
 
+            def direction(value):
+                if value > 0:
+                    return "upward"
+                if value < 0:
+                    return "downward"
+                return "stationary"
+
             interpretation = (
-                "The estimated hip and shoulder have "
-                "equal vertical displacement."
+                f"Estimated hip movement is {direction(hip)}; "
+                f"estimated shoulder movement is "
+                f"{direction(shoulder)}."
             )
+
+        if hip < 0 or shoulder < 0:
+
+            result["limitations"].append(
+                "Downward landmark displacement occurs "
+                "during the estimated early ascent interval. "
+                "This may reflect movement variation, pose "
+                "estimation error or inaccurate repetition "
+                "phase boundaries."
+            )
+
 
         result["observations"].extend([
 
@@ -270,7 +329,9 @@ class RulesEngine:
                 "shoulder_rise",
                 shoulder,
                 "px",
-                "Projected upward displacement of the shoulder.",
+                "Signed projected vertical displacement of the shoulder. "
+                "Positive values indicate upward movement; "
+                "negative values indicate downward movement.",
             ),
 
             self._observation(
@@ -383,158 +444,357 @@ class RulesEngine:
             "identify the hip crease and top of the patella.",
         )
 
+    
+    def _tracking_measurement_usable(
+        self,
+        evidence,
+        path,
+    ):
+
+        tracking_quality = evidence.get(
+            "tracking_quality", {}
+        )
+
+        overall = tracking_quality.get(
+            "reliability", "unavailable"
+        )
+
+        measurement_quality = evidence.get(
+            "measurement_quality", {}
+        )
+
+        reliability = measurement_quality.get(
+            path, "unavailable"
+        )
+
+        value = evidence["measurements"].get(path)
+
+        return (
+            overall in {"usable", "limited"}
+            and reliability in {"usable", "limited"}
+            and self._valid_number(value)
+        )
+
+    def _add_tracking_limitations(
+        self,
+        evidence,
+        result,
+    ):
+
+        quality = evidence.get("tracking_quality", {})
+
+        reliability = quality.get(
+            "reliability", "unavailable"
+        )
+
+        result["tracking_quality"] = quality
+
+        result["measurement_quality"] = evidence.get(
+            "measurement_quality", {}
+        )
+
+        result["limitations"].append(
+            f"Tracking reliability: {reliability}."
+        )
+
+        if not quality.get("identity_verified", False):
+
+            result["limitations"].append(
+                "Tracked plate identity has not been "
+                "independently verified."
+            )
+
+        for check in quality.get("failed_checks", []):
+
+            result["limitations"].append(
+                f"Tracking quality check failed: {check}."
+            )
+
+        result["limitations"] = list(
+            dict.fromkeys(result["limitations"])
+        )
+
+        return reliability
+
+
+    
     def _assess_bar_path(self, evidence, result):
 
         measurements = evidence["measurements"]
 
-        horizontal = measurements.get(
-            "barbell.horizontal_range_px"
+        reliability = self._add_tracking_limitations(
+            evidence, result
         )
 
-        vertical = measurements.get(
-            "barbell.descent_vertical_px"
-        )
+        coverage = measurements.get("barbell.coverage")
 
-        coverage = measurements.get(
-            "barbell.coverage"
-        )
-
-        if not all(
-            self._valid_number(value)
-            for value in [
-                horizontal,
-                vertical,
-                coverage,
-            ]
+        if (
+            self._valid_number(coverage)
+            and 0 <= coverage <= 1
         ):
+
+            result["limitations"].append(
+                f"Plate tracking coverage: "
+                f"{coverage * 100:.2f}%."
+            )
+
+        if reliability in {"unreliable", "unavailable"}:
+
+            result["feedback"] = (
+                "Record from a stationary side view with "
+                "the weight plate clearly visible throughout "
+                "the repetition."
+            )
 
             return self._insufficient(
                 result,
-                "Invalid barbell trajectory measurements.",
+                f"Barbell tracking is {reliability}. "
+                "Trajectory measurements are withheld "
+                "from technique assessment.",
+            )
+
+        horizontal_path = "barbell.horizontal_range_px"
+        vertical_path = "barbell.descent_vertical_px"
+
+        horizontal = measurements.get(horizontal_path)
+        vertical = measurements.get(vertical_path)
+
+        if (
+            self._tracking_measurement_usable(
+                evidence, horizontal_path
+            )
+            and horizontal >= 0
+        ):
+
+            result["observations"].append(
+                self._observation(
+                    "horizontal_range",
+                    horizontal,
+                    "px",
+                    "Horizontal range of the estimated "
+                    "plate centre across available "
+                    "tracking frames.",
+                )
+            )
+
+        else:
+
+            result["limitations"].append(
+                "Horizontal trajectory range is unavailable "
+                "or insufficiently reliable."
             )
 
         if (
-            horizontal < 0
-            or vertical <= 0
-            or not 0 < coverage <= 1
+            self._tracking_measurement_usable(
+                evidence, vertical_path
+            )
+            and vertical > 0
         ):
+
+            result["observations"].append(
+                self._observation(
+                    "vertical_descent",
+                    vertical,
+                    "px",
+                    "Estimated vertical displacement "
+                    "between repetition start and bottom.",
+                )
+            )
+
+        else:
+
+            result["limitations"].append(
+                "Vertical descent displacement is unavailable "
+                "or insufficiently reliable."
+            )
+
+        if not result["observations"]:
 
             return self._insufficient(
                 result,
-                "Invalid trajectory range or coverage.",
+                "No eligible trajectory measurements "
+                "are available.",
             )
 
-        result["observations"].extend([
-            self._observation(
-                "horizontal_range",
-                horizontal,
-                "px",
-                "Horizontal range of the tracked "
-                "plate centre during the repetition.",
-            ),
-            self._observation(
-                "vertical_descent",
-                vertical,
-                "px",
-                "Vertical descent of the tracked "
-                "plate centre.",
-            ),
-            self._observation(
-                "tracking_coverage",
-                coverage * 100,
-                "%",
-                "Percentage of repetition frames "
-                "with available plate tracking.",
-            ),
-            self._observation(
-                "horizontal_to_descent_ratio",
-                horizontal / vertical * 100,
-                "%",
-                "Full-repetition horizontal range "
-                "relative to vertical descent distance.",
-            ),
-        ])
+        if self._valid_coverage(coverage):
+
+            result["observations"].append(
+                self._observation(
+                    "tracking_coverage",
+                    coverage * 100,
+                    "%",
+                    "Percentage of repetition frames "
+                    "with available tracking estimates.",
+                )
+            )
 
         return self._proxy_result(
             result,
-            "The trajectory is projected into 2D, "
-            "the plate centre approximates the bar axis, "
-            "and the reference does not establish a "
-            "numerical deviation tolerance.",
+            "Available trajectory measurements describe "
+            "estimated two-dimensional plate movement. "
+            "Incomplete tracking, unverified plate identity "
+            "and the absence of a reference-defined numerical "
+            "tolerance prevent a definitive technique verdict.",
         )
 
+
+    
     def _assess_midfoot(self, evidence, result):
 
         measurements = evidence["measurements"]
 
-        rmse = measurements.get(
-            "barbell.midfoot_rmse_px"
-        )
-
-        maximum = measurements.get(
-            "barbell.max_abs_midfoot_offset_px"
+        reliability = self._add_tracking_limitations(
+            evidence, result
         )
 
         coverage = measurements.get(
             "barbell.midfoot_coverage"
         )
 
-        if not all(
-            self._valid_number(value)
-            for value in [
-                rmse,
-                maximum,
-                coverage,
-            ]
+        if (
+            self._valid_number(coverage)
+            and 0 <= coverage <= 1
         ):
+
+            result["limitations"].append(
+                f"Paired plate-midfoot coverage: "
+                f"{coverage * 100:.2f}%."
+            )
+
+        if reliability in {"unreliable", "unavailable"}:
+
+            result["feedback"] = (
+                "Keep the weight plate and entire foot "
+                "visible in a stationary side-view recording."
+            )
 
             return self._insufficient(
                 result,
-                "Invalid midfoot alignment measurements.",
+                f"Barbell tracking is {reliability}. "
+                "Midfoot alignment measurements are "
+                "withheld from technique assessment.",
             )
+
+        # Engineering evidence-quality threshold.
+        # Not a squat technique requirement.
+
+        minimum_paired_coverage = 0.50
 
         if (
-            rmse < 0
-            or maximum < rmse
-            or not 0 < coverage <= 1
+            not self._valid_coverage(coverage)
+            or coverage < minimum_paired_coverage
+        ):
+
+            result["feedback"] = (
+                "Use a recording where the plate, heel "
+                "and toes remain visible throughout the squat."
+            )
+
+            return self._insufficient(
+                result,
+                "Insufficient paired plate and midfoot "
+                "measurement coverage.",
+            )
+
+        rmse_path = "barbell.midfoot_rmse_px"
+
+        maximum_path = (
+            "barbell.max_abs_midfoot_offset_px"
+        )
+
+        rmse = measurements.get(rmse_path)
+        maximum = measurements.get(maximum_path)
+
+        rmse_usable = (
+            self._tracking_measurement_usable(
+                evidence, rmse_path
+            )
+            and rmse >= 0
+        )
+
+        maximum_usable = (
+            self._tracking_measurement_usable(
+                evidence, maximum_path
+            )
+            and maximum >= 0
+        )
+
+        if (
+            rmse_usable
+            and maximum_usable
+            and maximum < rmse
         ):
 
             return self._insufficient(
                 result,
-                "Invalid midfoot offsets or coverage.",
+                "Midfoot offset measurements are inconsistent.",
             )
 
-        result["observations"].extend([
-            self._observation(
-                "midfoot_rmse",
-                rmse,
-                "px",
-                "Root mean square horizontal offset "
-                "between the plate centre and midfoot.",
-            ),
-            self._observation(
-                "maximum_midfoot_offset",
-                maximum,
-                "px",
-                "Largest absolute projected "
-                "horizontal midfoot offset.",
-            ),
+        if rmse_usable:
+
+            result["observations"].append(
+                self._observation(
+                    "midfoot_rmse",
+                    rmse,
+                    "px",
+                    "Root mean square projected offset "
+                    "between estimated plate centre and "
+                    "midfoot across paired valid frames.",
+                )
+            )
+
+        else:
+
+            result["limitations"].append(
+                "Midfoot RMSE is unavailable or unreliable."
+            )
+
+        if maximum_usable:
+
+            result["observations"].append(
+                self._observation(
+                    "maximum_midfoot_offset",
+                    maximum,
+                    "px",
+                    "Largest absolute projected offset "
+                    "across available paired measurements.",
+                )
+            )
+
+        else:
+
+            result["limitations"].append(
+                "Maximum midfoot offset is unavailable "
+                "or unreliable."
+            )
+
+        if not result["observations"]:
+
+            return self._insufficient(
+                result,
+                "No eligible midfoot alignment "
+                "measurements are available.",
+            )
+
+        result["observations"].append(
             self._observation(
                 "midfoot_coverage",
                 coverage * 100,
                 "%",
                 "Percentage of repetition frames "
-                "with available alignment measurements.",
-            ),
-        ])
+                "with paired plate and midfoot estimates.",
+            )
+        )
 
         return self._proxy_result(
             result,
-            "Barbell load, camera perspective and "
-            "combined centre of mass are unknown. "
-            "Projected offset alone cannot establish "
-            "whether balance is appropriate.",
+            "Projected alignment measurements are "
+            "available for a subset or all of the repetition. "
+            "Unknown barbell load, camera perspective and "
+            "combined centre of mass prevent a definitive "
+            "balance assessment.",
         )
+
 
     def _assess_back_angle(self, evidence, result):
 

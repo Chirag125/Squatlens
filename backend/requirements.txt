@@ -6,3 +6,6 @@ matplotlib
 PyYAML
 PyMuPDF
 sentence-transformers
+fastapi
+uvicorn[standard]
+python-multipart

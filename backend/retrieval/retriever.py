@@ -1,5 +1,6 @@
 import json
 import hashlib
+from functools import lru_cache
 
 from pathlib import Path
 
@@ -14,6 +15,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INDEX_DIR = (
     PROJECT_ROOT / "outputs" / "retrieval"
 )
+
+
+@lru_cache(maxsize=2)
+def shared_embedder(model_name, device):
+    return DocumentEmbedder(model_name=model_name, device=device)
 
 
 class DocumentRetriever:
@@ -43,7 +49,7 @@ class DocumentRetriever:
 
         self._validate_index()
 
-        self.embedder = DocumentEmbedder(
+        self.embedder = shared_embedder(
             model_name=self.metadata["model_name"],
             device=device,
         )

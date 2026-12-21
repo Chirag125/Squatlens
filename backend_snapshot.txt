@@ -1,0 +1,1841 @@
+﻿========== config.py ==========
+
+import os
+
+from pathlib import Path
+from dotenv import load_dotenv
+
+
+
+# ==========================================
+# TEMPORAL SMOOTHING CONFIGURATION
+# ==========================================
+
+MEDIAN_WINDOW_SECONDS = 5 / 30
+
+SAVGOL_WINDOW_SECONDS = 11 / 30
+
+SAVGOL_POLYORDER = 2
+
+
+# ==========================================
+# REPETITION DETECTION CONFIGURATION
+# ==========================================
+
+STANDING_ANGLE = 160.0
+
+DESCENT_ANGLE = 150.0
+
+MIN_REP_EXCURSION = 30.0
+
+BOTTOM_REVERSAL = 15.0
+
+MIN_REP_DURATION = 0.6
+
+MAX_REP_DURATION = 30.0
+
+
+# ==================================================
+# PROJECT PATHS
+# ==================================================
+
+BACKEND_DIR = Path(__file__).resolve().parent
+
+PROJECT_ROOT = BACKEND_DIR.parent
+
+ROOT_DIR = PROJECT_ROOT
+BASE_DIR = PROJECT_ROOT
+
+load_dotenv(BACKEND_DIR / ".env")
+
+
+# ==================================================
+# APPLICATION CONFIGURATION
+# ==================================================
+
+APP_NAME = "SquatLens AI"
+APP_VERSION = "1.0.0"
+
+API_HOST = "127.0.0.1"
+API_PORT = 8000
+
+CORS_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+
+# ==================================================
+# STORAGE CONFIGURATION
+# ==================================================
+
+DATA_DIR = PROJECT_ROOT / "data"
+
+MODELS_DIR = PROJECT_ROOT / "models"
+
+OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+
+JOBS_DIR = OUTPUTS_DIR / "jobs"
+
+DOCUMENTS_DIR = DATA_DIR / "documents"
+
+SKILLS_DIR = BACKEND_DIR / "skills"
+
+KEYFRAMES_DIR = OUTPUTS_DIR / "keyframes"
+
+CONTEXTS_DIR = OUTPUTS_DIR / "contexts"
+
+ASSESSMENTS_DIR = OUTPUTS_DIR / "assessments"
+
+RETRIEVAL_INDEX_DIR = OUTPUTS_DIR / "retrieval"
+
+
+# Backward-compatible directory names
+
+OUTPUT_DIR = OUTPUTS_DIR
+
+MODEL_DIR = MODELS_DIR
+
+SAMPLE_VIDEO_PATH = DATA_DIR / "squat.mp4"
+
+VIDEO_PATH = SAMPLE_VIDEO_PATH
+
+
+# ==================================================
+# MODEL CONFIGURATION
+# ==================================================
+
+POSE_MODEL_PATH = (
+    MODELS_DIR / "pose_landmarker_full.task"
+)
+
+# Backward-compatible model path
+
+MODEL_PATH = POSE_MODEL_PATH
+
+POSE_LANDMARKER_MODEL_PATH = POSE_MODEL_PATH
+
+NUM_POSES = 1
+
+MIN_POSE_DETECTION_CONFIDENCE = 0.5
+
+MIN_POSE_PRESENCE_CONFIDENCE = 0.5
+
+MIN_TRACKING_CONFIDENCE = 0.5
+
+
+# ==================================================
+# LANDMARK QUALITY CONFIGURATION
+# ==================================================
+
+MIN_VISIBILITY = 0.6
+MIN_PRESENCE = 0.6
+
+VISIBILITY_THRESHOLD = MIN_VISIBILITY
+PRESENCE_THRESHOLD = MIN_PRESENCE
+
+LANDMARK_VISIBILITY_THRESHOLD = MIN_VISIBILITY
+LANDMARK_PRESENCE_THRESHOLD = MIN_PRESENCE
+
+# Backward compatibility with quality_validator.py
+
+MIN_LANDMARK_VISIBILITY = MIN_VISIBILITY
+MIN_LANDMARK_PRESENCE = MIN_PRESENCE
+
+# ==================================================
+# VIDEO CONFIGURATION
+# ==================================================
+
+SUPPORTED_VIDEO_EXTENSIONS = {
+    ".mp4",
+    ".mov",
+    ".avi",
+    ".webm",
+}
+
+MAX_VIDEO_SIZE_MB = int(
+    os.getenv("MAX_VIDEO_SIZE_MB", "100")
+)
+
+MAX_VIDEO_SIZE_BYTES = (
+    MAX_VIDEO_SIZE_MB * 1024 * 1024
+)
+
+MAX_VIDEO_DURATION_SECONDS = float(
+    os.getenv("MAX_VIDEO_DURATION_SECONDS", "60")
+)
+
+# Backward-compatible duration names
+
+MAX_VIDEO_DURATION = MAX_VIDEO_DURATION_SECONDS
+
+MAX_DURATION_SECONDS = MAX_VIDEO_DURATION_SECONDS
+
+
+# ==================================================
+# BARBELL TRACKING CONFIGURATION
+# ==================================================
+
+DEFAULT_TRACKING_MODE = "hybrid"
+
+TRACKING_DETECTION_INTERVAL = 10
+
+
+# ==================================================
+# DOCUMENT AND SKILL CONFIGURATION
+# ==================================================
+
+DOCUMENT_PATH = (
+    DOCUMENTS_DIR
+    / "AI_Engineer_Hiring_Assignment.pdf"
+)
+
+SKILL_PATH = (
+    SKILLS_DIR / "squat_standards.yaml"
+)
+
+REFERENCE_PAGE_OFFSET = 3
+
+
+# ==================================================
+# RETRIEVAL CONFIGURATION
+# ==================================================
+
+EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
+
+EMBEDDING_DEVICE = "cpu"
+
+CHUNK_SIZE = 350
+
+CHUNK_OVERLAP = 50
+
+DEFAULT_RETRIEVAL_MODE = "hybrid"
+
+DEFAULT_RETRIEVAL_TOP_K = 3
+
+
+# ==================================================
+# LLM CONFIGURATION
+# ==================================================
+
+LLM_PROVIDER = os.getenv(
+    "LLM_PROVIDER", "ollama"
+)
+
+OLLAMA_HOST = os.getenv(
+    "OLLAMA_HOST",
+    "http://localhost:11434",
+)
+
+OLLAMA_MODEL = os.getenv(
+    "OLLAMA_MODEL",
+    "qwen3-vl:2b",
+)
+
+OLLAMA_NUM_CTX = int(
+    os.getenv("OLLAMA_NUM_CTX", "8192")
+)
+
+OLLAMA_NUM_PREDICT = int(
+    os.getenv("OLLAMA_NUM_PREDICT", "4096")
+)
+
+OLLAMA_TEMPERATURE = float(
+    os.getenv("OLLAMA_TEMPERATURE", "0")
+)
+
+OLLAMA_TIMEOUT = float(
+    os.getenv("OLLAMA_TIMEOUT", "600")
+)
+
+
+# ==================================================
+# SELECTIVE VISUAL INFERENCE
+# ==================================================
+
+VISUAL_ENABLED = (
+    os.getenv("VISUAL_ENABLED", "true")
+    .lower()
+    in {"true", "1", "yes"}
+)
+
+VISUAL_NUM_CTX = int(
+    os.getenv("VISUAL_NUM_CTX", "4096")
+)
+
+VISUAL_NUM_PREDICT = int(
+    os.getenv("VISUAL_NUM_PREDICT", "2048")
+)
+
+
+# ==================================================
+# JOB PROCESSING CONFIGURATION
+# ==================================================
+
+MAX_CONCURRENT_JOBS = 1
+
+
+# ==================================================
+# DIRECTORY INITIALIZATION
+# ==================================================
+
+def initialize_directories():
+
+    directories = [
+        DATA_DIR,
+        MODELS_DIR,
+        OUTPUTS_DIR,
+        JOBS_DIR,
+        DOCUMENTS_DIR,
+        KEYFRAMES_DIR,
+        CONTEXTS_DIR,
+        ASSESSMENTS_DIR,
+        RETRIEVAL_INDEX_DIR,
+    ]
+
+    for directory in directories:
+
+        directory.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+
+initialize_directories()
+========== services\pipeline.py ==========
+
+import cv2
+import math
+import time
+
+from pathlib import Path
+from collections import Counter
+
+from config import (
+    MAX_VIDEO_SIZE_BYTES,
+    MAX_VIDEO_DURATION_SECONDS,
+    SUPPORTED_VIDEO_EXTENSIONS,
+    RETRIEVAL_INDEX_DIR,
+    DEFAULT_RETRIEVAL_TOP_K,
+)
+
+from services.storage import JobStorage, JobPaths
+from services.pose_service import process_pose
+from services.rep_service import process_repetitions
+from services.tracking_service import process_tracking
+
+from analysis.evidence_builder import build_evidence
+from analysis.temporal_analysis import analyze_temporal
+from analysis.keyframe_extractor import KeyframeExtractor
+
+from agent.context_builder import ContextBuilder
+from agent.assessor import MultimodalAssessor
+from agent.validator import AssessmentValidator
+
+
+class AnalysisPipeline:
+
+    def __init__(
+        self,
+        tracking_mode="hybrid",
+        retrieval_mode="hybrid",
+        include_visual=True,
+        progress_callback=None,
+    ):
+
+        self.tracking_mode = tracking_mode
+        self.retrieval_mode = retrieval_mode
+        self.include_visual = include_visual
+        self.progress_callback = progress_callback
+
+        self.stage_timings = {}
+
+    # ==========================================
+    # Progress reporting
+    # ==========================================
+
+    def report(self, stage, progress, message):
+
+        print(
+            f"[{progress:3d}%] "
+            f"{stage}: {message}"
+        )
+
+        if self.progress_callback:
+
+            self.progress_callback(
+                stage,
+                progress,
+                message,
+            )
+
+    # ==========================================
+    # Performance measurement
+    # ==========================================
+
+    def timed(self, stage, function, *args, **kwargs):
+
+        start = time.perf_counter()
+
+        try:
+
+            return function(*args, **kwargs)
+
+        finally:
+
+            self.stage_timings[stage] = round(
+                time.perf_counter() - start,
+                4,
+            )
+
+    # ==========================================
+    # Video validation
+    # ==========================================
+
+    @staticmethod
+    def validate_video(video_path):
+
+        video_path = Path(video_path)
+
+        if not video_path.is_file():
+
+            raise FileNotFoundError(
+                "Input video not found"
+            )
+
+        if (
+            video_path.suffix.lower()
+            not in SUPPORTED_VIDEO_EXTENSIONS
+        ):
+
+            raise ValueError(
+                "Unsupported video extension"
+            )
+
+        size = video_path.stat().st_size
+
+        if size <= 0:
+
+            raise ValueError(
+                "Uploaded video is empty"
+            )
+
+        if size > MAX_VIDEO_SIZE_BYTES:
+
+            raise ValueError(
+                "Video exceeds upload size limit"
+            )
+
+        cap = cv2.VideoCapture(str(video_path))
+
+        try:
+
+            if not cap.isOpened():
+
+                raise ValueError(
+                    "Unable to decode video"
+                )
+
+            fps = cap.get(cv2.CAP_PROP_FPS)
+
+            frames = cap.get(
+                cv2.CAP_PROP_FRAME_COUNT
+            )
+
+            width = int(
+                cap.get(cv2.CAP_PROP_FRAME_WIDTH)
+            )
+
+            height = int(
+                cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
+            )
+
+            if (
+                not math.isfinite(fps)
+                or fps <= 0
+                or not math.isfinite(frames)
+                or frames <= 0
+                or min(width, height) <= 0
+            ):
+
+                raise ValueError(
+                    "Invalid video metadata"
+                )
+
+            duration = frames / fps
+
+            if duration > MAX_VIDEO_DURATION_SECONDS:
+
+                raise ValueError(
+                    "Video exceeds duration limit"
+                )
+
+            success, frame = cap.read()
+
+            if not success or frame is None:
+
+                raise ValueError(
+                    "Unable to decode first frame"
+                )
+
+            return {
+                "fps": fps,
+                "frame_count": int(frames),
+                "width": width,
+                "height": height,
+                "duration": duration,
+                "size_bytes": size,
+            }
+
+        finally:
+
+            cap.release()
+
+    # ==========================================
+    # Main pipeline
+    # ==========================================
+
+    def run(self, video_path, paths: JobPaths):
+
+        video_path = Path(video_path)
+
+        paths.initialize()
+
+        self.stage_timings = {}
+
+        total_start = time.perf_counter()
+
+        warnings = []
+
+        # ======================================
+        # Stage 1: Video validation
+        # ======================================
+
+        self.report(
+            "validating_video",
+            5,
+            "Validating uploaded video",
+        )
+
+        video_metadata = self.timed(
+            "video_validation",
+            self.validate_video,
+            video_path,
+        )
+
+        # ======================================
+        # Stage 2: Pose estimation
+        # ======================================
+
+        self.report(
+            "pose_estimation",
+            15,
+            "Extracting body landmarks",
+        )
+
+        pose = self.timed(
+            "pose_estimation",
+            process_pose,
+            video_path=video_path,
+            output_dir=paths.root,
+            render_video=False,
+        )
+
+        metadata = pose["metadata"]
+
+        if (
+            metadata["decoded_duration"]
+            > MAX_VIDEO_DURATION_SECONDS
+        ):
+
+            raise ValueError(
+                "Decoded video exceeds duration limit"
+            )
+
+        if (
+            metadata["reported_frame_count"]
+            != metadata["decoded_frame_count"]
+        ):
+
+            warnings.append(
+                "Reported and decoded frame "
+                "counts differ."
+            )
+
+        # ======================================
+        # Stage 3: Repetition segmentation
+        # ======================================
+
+        self.report(
+            "repetition_analysis",
+            30,
+            "Detecting squat repetitions",
+        )
+
+        rep_data = self.timed(
+            "repetition_analysis",
+            process_repetitions,
+            pose_data=pose,
+            output_dir=paths.root,
+        )
+
+        if not rep_data["repetitions"]:
+
+            raise ValueError(
+                "No complete squat repetitions "
+                "could be detected. Please upload "
+                "a clear side-view recording."
+            )
+
+        # ======================================
+        # Stage 4: Barbell tracking
+        # ======================================
+
+        self.report(
+            "barbell_tracking",
+            40,
+            "Tracking barbell and rendering annotations",
+        )
+
+        tracking = self.timed(
+            "barbell_tracking",
+            process_tracking,
+            video_path=video_path,
+            rep_data=rep_data,
+            output_dir=paths.root,
+            mode=self.tracking_mode,
+            include_pose_overlay=True,
+        )
+
+        # ======================================
+        # Stage 5: Evidence construction
+        # ======================================
+
+        self.report(
+            "evidence_construction",
+            55,
+            "Combining pose and tracking evidence",
+        )
+
+        evidence = self.timed(
+            "evidence_construction",
+            build_evidence,
+            pose,
+            tracking,
+        )
+
+        JobStorage.write_json(
+            paths.evidence,
+            evidence,
+        )
+
+        warnings.extend(
+            evidence.get("warnings", [])
+        )
+
+        # ======================================
+        # Stage 6: Temporal analysis
+        # ======================================
+
+        self.report(
+            "temporal_analysis",
+            60,
+            "Analyzing movement over time",
+        )
+
+        enriched = self.timed(
+            "temporal_analysis",
+            analyze_temporal,
+            pose,
+            evidence,
+        )
+
+        JobStorage.write_json(
+            paths.enriched_evidence,
+            enriched,
+        )
+
+        # ======================================
+        # Stage 7: Keyframe extraction
+        # ======================================
+
+        self.report(
+            "keyframe_extraction",
+            65,
+            "Extracting relevant visual evidence",
+        )
+
+        extractor = KeyframeExtractor(
+            video_path=video_path,
+            evidence_path=paths.enriched_evidence,
+            output_dir=paths.keyframes,
+            jpeg_quality=95,
+        )
+
+        manifest = self.timed(
+            "keyframe_extraction",
+            extractor.extract,
+        )
+
+        warnings.extend(
+            manifest["video"].get("warnings", [])
+        )
+
+        if manifest.get("missing_frames"):
+
+            warnings.append(
+                "Some requested keyframes "
+                "could not be extracted."
+            )
+
+        # ======================================
+        # Stage 8: Context construction
+        # ======================================
+
+        self.report(
+            "retrieval",
+            75,
+            "Retrieving reference criteria "
+            "and document passages",
+        )
+
+        def construct_contexts():
+
+            builder = ContextBuilder(
+                evidence_path=paths.enriched_evidence,
+                manifest_path=paths.manifest,
+                index_dir=RETRIEVAL_INDEX_DIR,
+                retrieval_mode=self.retrieval_mode,
+                top_k=DEFAULT_RETRIEVAL_TOP_K,
+                device="cpu",
+            )
+
+            return builder.build_all_contexts()
+
+        contexts = self.timed(
+            "retrieval",
+            construct_contexts,
+        )
+
+        for context in contexts:
+
+            rep_id = context["rep_id"]
+
+            JobStorage.write_json(
+                paths.contexts / f"rep_{rep_id:03d}.json",
+                context,
+            )
+
+        # ======================================
+        # Stage 9: Technique assessment
+        # ======================================
+
+        self.report(
+            "assessment",
+            85,
+            "Assessing detected repetitions",
+        )
+
+        assessor = MultimodalAssessor()
+
+        assessments = []
+
+        assessment_start = time.perf_counter()
+
+        for index, context in enumerate(contexts):
+
+            rep_id = context["rep_id"]
+
+            progress = 85 + int(
+                7 * index / len(contexts)
+            )
+
+            self.report(
+                "assessment",
+                progress,
+                f"Assessing repetition "
+                f"{index + 1}/{len(contexts)}",
+            )
+
+            result = assessor.assess(
+                context=context,
+                image_dir=paths.keyframes,
+                include_images=self.include_visual,
+            )
+
+            statistics = result["statistics"]
+
+            assessment_data = result["assessment"]
+
+            # Support Pydantic or dictionary output.
+
+            if hasattr(assessment_data, "model_dump"):
+
+                assessment_data = (
+                    assessment_data.model_dump(
+                        mode="json"
+                    )
+                )
+
+            validation = AssessmentValidator(
+                context=context,
+                include_images=statistics.get(
+                    "images_included",
+                    self.include_visual,
+                ),
+            ).validate(assessment_data)
+
+            if not validation["valid"]:
+
+                raise RuntimeError(
+                    f"Assessment validation failed "
+                    f"for repetition {rep_id}"
+                )
+
+            if statistics.get("fallback_used"):
+
+                warnings.append(
+                    f"Repetition {rep_id}: "
+                    "Visual inference was incomplete "
+                    "or unavailable. Deterministic "
+                    "fallback was used."
+                )
+
+            assessment = {
+                "rep_id": rep_id,
+                "assessment": assessment_data,
+                "validation": validation,
+                "statistics": statistics,
+            }
+
+            JobStorage.write_json(
+                paths.assessments
+                / f"rep_{rep_id:03d}.json",
+                assessment,
+            )
+
+            assessments.append(assessment)
+
+        self.stage_timings["assessment"] = round(
+            time.perf_counter() - assessment_start,
+            4,
+        )
+
+        # ======================================
+        # Stage 10: Final validation
+        # ======================================
+
+        self.report(
+            "validation",
+            93,
+            "Validating final analysis",
+        )
+
+        expected_ids = {
+            rep["rep_id"]
+            for rep in enriched["repetitions"]
+        }
+
+        assessed_ids = {
+            item["rep_id"]
+            for item in assessments
+        }
+
+        if (
+            expected_ids != assessed_ids
+            or len(assessments) != len(expected_ids)
+        ):
+
+            raise RuntimeError(
+                "Repetition assessment mismatch"
+            )
+
+        verdicts = Counter()
+
+        for item in assessments:
+
+            for finding in item["assessment"]["findings"]:
+
+                verdicts[finding["verdict"]] += 1
+
+        # ======================================
+        # Stage 11: Save final result
+        # ======================================
+
+        self.report(
+            "saving_results",
+            95,
+            "Saving analysis results",
+        )
+
+        result = {
+            "schema_version": "1.0",
+
+            "job_id": paths.job_id,
+
+            "status": "completed",
+
+            "video": {
+                **video_metadata,
+
+                "processed_frame_count": len(
+                    pose["frames"]
+                ),
+
+                "decoded_duration": metadata[
+                    "decoded_duration"
+                ],
+            },
+
+            "configuration": {
+                "tracking_mode": self.tracking_mode,
+                "retrieval_mode": self.retrieval_mode,
+                "visual_requested": self.include_visual,
+            },
+
+            "summary": {
+                "repetition_count": len(assessments),
+
+                "verdict_distribution": dict(verdicts),
+
+                "selected_side": pose["selected_side"],
+
+                "tracking_counts": tracking["counts"],
+            },
+
+            "repetitions": enriched["repetitions"],
+
+            "assessments": assessments,
+
+            "warnings": list(dict.fromkeys(warnings)),
+
+            "statistics": {
+                "stage_timings": self.stage_timings,
+
+                "total_seconds": round(
+                    time.perf_counter() - total_start,
+                    4,
+                ),
+            },
+
+            "artifacts": {
+                "annotated_video": (
+                    "barbell_annotated.mp4"
+                ),
+
+                "pose_data": "pose_data.json",
+
+                "rep_analysis": "rep_analysis.json",
+
+                "barbell_tracking": (
+                    "barbell_tracking.json"
+                ),
+
+                "evidence": "evidence.json",
+
+                "enriched_evidence": (
+                    "evidence_enriched.json"
+                ),
+
+                "keyframe_manifest": (
+                    "keyframes/manifest.json"
+                ),
+            },
+        }
+
+        JobStorage.write_json(
+            paths.result,
+            result,
+        )
+
+        self.report(
+            "completed",
+            100,
+            "Analysis completed successfully",
+        )
+
+        return result
+========== services\storage.py ==========
+
+import json
+import uuid
+
+from pathlib import Path
+from dataclasses import dataclass
+
+from config import JOBS_DIR
+
+
+@dataclass(frozen=True)
+class JobPaths:
+
+    job_id: str
+    root: Path
+
+    @property
+    def input_video(self):
+        return self.root / "input.mp4"
+
+    @property
+    def annotated_video(self):
+        return self.root / "annotated.mp4"
+
+    @property
+    def barbell_video(self):
+        return self.root / "barbell_annotated.mp4"
+
+    @property
+    def pose_data(self):
+        return self.root / "pose_data.json"
+
+    @property
+    def rep_analysis(self):
+        return self.root / "rep_analysis.json"
+
+    @property
+    def barbell_tracking(self):
+        return self.root / "barbell_tracking.json"
+
+    @property
+    def evidence(self):
+        return self.root / "evidence.json"
+
+    @property
+    def enriched_evidence(self):
+        return self.root / "evidence_enriched.json"
+
+    @property
+    def keyframes(self):
+        return self.root / "keyframes"
+
+    @property
+    def manifest(self):
+        return self.keyframes / "manifest.json"
+
+    @property
+    def contexts(self):
+        return self.root / "contexts"
+
+    @property
+    def assessments(self):
+        return self.root / "assessments"
+
+    @property
+    def result(self):
+        return self.root / "result.json"
+
+    @property
+    def status(self):
+        return self.root / "status.json"
+
+    @property
+    def debug(self):
+        return self.root / "debug"
+
+    def initialize(self):
+
+        for directory in [
+            self.root,
+            self.keyframes,
+            self.contexts,
+            self.assessments,
+            self.debug,
+        ]:
+
+            directory.mkdir(
+                parents=True,
+                exist_ok=True,
+            )
+
+
+class JobStorage:
+
+    def __init__(self, root=JOBS_DIR):
+
+        self.root = Path(root).resolve()
+
+        self.root.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+    def create_job(self):
+
+        job_id = uuid.uuid4().hex
+
+        paths = JobPaths(
+            job_id=job_id,
+            root=self.root / job_id,
+        )
+
+        paths.initialize()
+
+        return paths
+
+    def get_job(self, job_id):
+
+        try:
+
+            parsed = uuid.UUID(job_id)
+
+        except (ValueError, TypeError):
+
+            raise ValueError("Invalid job ID")
+
+        if parsed.hex != job_id:
+
+            raise ValueError("Invalid job ID format")
+
+        root = self.root / job_id
+
+        if not root.is_dir():
+
+            raise FileNotFoundError(
+                f"Job not found: {job_id}"
+            )
+
+        return JobPaths(
+            job_id=job_id,
+            root=root,
+        )
+
+    @staticmethod
+    def write_json(path, data):
+
+        path = Path(path)
+
+        path.parent.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        temporary = path.with_name(
+            f"{path.name}.{uuid.uuid4().hex}.tmp"
+        )
+
+        try:
+
+            temporary.write_text(
+                json.dumps(
+                    data,
+                    indent=2,
+                    ensure_ascii=False,
+                    allow_nan=False,
+                ),
+                encoding="utf-8",
+            )
+
+            temporary.replace(path)
+
+        finally:
+
+            temporary.unlink(missing_ok=True)
+
+    @staticmethod
+    def read_json(path):
+
+        return json.loads(
+            Path(path).read_text(
+                encoding="utf-8"
+            )
+        )
+========== services\rep_service.py ==========
+
+import math
+
+from copy import deepcopy
+from pathlib import Path
+
+from biomechanics.smoothing import (
+    smooth_frame_metrics,
+)
+
+from biomechanics.rep_detector import (
+    detect_repetitions,
+)
+
+from services.storage import JobStorage
+
+
+def process_repetitions(
+    pose_data,
+    output_dir,
+):
+
+    output_dir = Path(output_dir)
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    # Preserve original pose evidence
+
+    data = deepcopy(pose_data)
+
+    records = data["frames"]
+    metadata = data["metadata"]
+
+    fps = metadata["fps"]
+
+    if not records:
+
+        raise ValueError(
+            "No frame records found"
+        )
+
+    if not math.isfinite(fps) or fps <= 0:
+
+        raise ValueError(
+            "Invalid video FPS"
+        )
+
+    # Preserve reported and decoded frame counts
+
+    metadata["reported_frame_count"] = (
+        metadata.get(
+            "reported_frame_count",
+            metadata["frame_count"],
+        )
+    )
+
+    metadata["decoded_frame_count"] = len(
+        records
+    )
+
+    metadata["decoded_duration"] = (
+        len(records) / fps
+    )
+
+    # Temporal smoothing
+
+    records = smooth_frame_metrics(
+        records,
+        fps,
+    )
+
+    # Repetition detection
+
+    repetitions = detect_repetitions(
+        records
+    )
+
+    result = {
+        "metadata": metadata,
+
+        "selected_side": data[
+            "selected_side"
+        ],
+
+        "side_quality_scores": data[
+            "side_quality_scores"
+        ],
+
+        "rep_count": len(repetitions),
+
+        "repetitions": repetitions,
+
+        "frames": records,
+    }
+
+    JobStorage.write_json(
+        output_dir / "rep_analysis.json",
+        result,
+    )
+
+    return result
+========== services\tracking_service.py ==========
+import time
+import math
+import cv2
+
+from pathlib import Path
+from collections import Counter, deque
+
+from tracking.barbell_detector_v3 import BarbellDetector
+from tracking.barbell_tracker_v3 import BarbellTracker
+
+from analysis.barbell_metrics import summarize_reps
+
+from services.storage import JobStorage
+
+from services.pose_service import (
+    draw_landmarks,
+    draw_metrics,
+)
+
+
+def process_tracking(
+    video_path,
+    rep_data,
+    output_dir,
+    mode="hybrid",
+    interval=10,
+    include_pose_overlay=True,
+):
+
+    video_path = Path(video_path)
+    output_dir = Path(output_dir)
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    if mode == "detection":
+
+        mode = "detect"
+
+    if mode not in {"hybrid", "detect"}:
+
+        raise ValueError(
+            f"Unsupported tracking mode: {mode}"
+        )
+
+    if interval < 1:
+
+        raise ValueError(
+            "Tracking interval must be positive"
+        )
+
+    records = {
+        record["frame_id"]: record
+        for record in rep_data["frames"]
+    }
+
+    repetitions = rep_data["repetitions"]
+
+    selected_side = rep_data["selected_side"]
+
+    cap = cv2.VideoCapture(
+        str(video_path)
+    )
+
+    if not cap.isOpened():
+
+        cap.release()
+
+        raise RuntimeError(
+            f"Cannot open video: {video_path}"
+        )
+
+    fps = cap.get(cv2.CAP_PROP_FPS)
+
+    width = int(
+        cap.get(cv2.CAP_PROP_FRAME_WIDTH)
+    )
+
+    height = int(
+        cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
+    )
+
+    if (
+        not math.isfinite(fps)
+        or fps <= 0
+        or min(width, height) <= 0
+    ):
+
+        cap.release()
+
+        raise RuntimeError(
+            "Invalid video metadata"
+        )
+
+    output_path = (
+        output_dir / "barbell_annotated.mp4"
+    )
+
+    writer = cv2.VideoWriter(
+        str(output_path),
+        cv2.VideoWriter_fourcc(*"mp4v"),
+        fps,
+        (width, height),
+    )
+
+    if not writer.isOpened():
+
+        cap.release()
+        writer.release()
+
+        raise RuntimeError(
+            "Cannot create tracking video writer"
+        )
+
+    rows = []
+
+    trail = deque(
+        maxlen=max(2, round(fps * 2))
+    )
+
+    elapsed = 0.0
+
+    try:
+
+        tracker = BarbellTracker(
+            BarbellDetector(),
+            interval,
+            mode == "detect",
+        )
+
+        while True:
+
+            ok, frame = cap.read()
+
+            if not ok:
+
+                break
+
+            frame_id = len(rows)
+
+            if frame_id not in records:
+
+                raise RuntimeError(
+                    f"Missing pose record for "
+                    f"frame {frame_id}"
+                )
+
+            record = records[frame_id]
+
+            # Track using the original frame,
+            # before drawing any annotations.
+
+            start = time.perf_counter()
+
+            plate = tracker.update(
+                frame,
+                record.get("landmarks") or {},
+                selected_side,
+                frame_id,
+            )
+
+            elapsed += (
+                time.perf_counter() - start
+            )
+
+            metrics = (
+                record.get("metrics") or {}
+            )
+
+            midfoot = metrics.get("midfoot_x")
+
+            if (
+                midfoot is not None
+                and not math.isfinite(midfoot)
+            ):
+
+                midfoot = None
+
+            row = {
+                "frame_id": frame_id,
+
+                "timestamp_ms": record.get(
+                    "timestamp_ms",
+                    round(frame_id * 1000 / fps),
+                ),
+
+                "midfoot_x": midfoot,
+
+                **plate,
+            }
+
+            rows.append(row)
+
+            # Pose overlay
+
+            if include_pose_overlay:
+
+                frame = draw_landmarks(
+                    frame,
+                    record.get("landmarks"),
+                    selected_side,
+                )
+
+                frame = draw_metrics(
+                    frame,
+                    metrics,
+                )
+
+            # Barbell overlay
+
+            if plate["x"] is not None:
+
+                center = (
+                    round(plate["x"]),
+                    round(plate["y"]),
+                )
+
+                color = (
+                    (0, 255, 0)
+                    if plate["status"] == "detected"
+                    else (0, 200, 255)
+                )
+
+                cv2.circle(
+                    frame,
+                    center,
+                    round(plate["radius"]),
+                    color,
+                    2,
+                )
+
+                cv2.circle(
+                    frame,
+                    center,
+                    4,
+                    color,
+                    -1,
+                )
+
+                trail.append(center)
+
+                for a, b in zip(
+                    trail,
+                    list(trail)[1:],
+                ):
+
+                    cv2.line(
+                        frame,
+                        a,
+                        b,
+                        (255, 255, 0),
+                        2,
+                    )
+
+            else:
+
+                trail.clear()
+
+            # Midfoot reference line
+
+            if midfoot is not None:
+
+                x = round(midfoot)
+
+                cv2.line(
+                    frame,
+                    (x, 0),
+                    (x, height - 1),
+                    (255, 0, 255),
+                    1,
+                )
+
+            cv2.putText(
+                frame,
+                f"Plate estimate: {plate['status']} (unverified)",
+                (15, height - 20),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.65,
+                (255, 255, 255),
+                2,
+            )
+
+            writer.write(frame)
+
+    finally:
+
+        cap.release()
+        writer.release()
+
+    if not rows:
+
+        raise RuntimeError(
+            "No tracking frames decoded"
+        )
+
+    if len(rows) != len(records):
+
+        raise RuntimeError(
+            "Pose and tracking frame counts differ"
+        )
+
+    counts = dict(
+        Counter(
+            row["status"]
+            for row in rows
+        )
+    )
+
+    result = {
+        "mode": mode,
+        "tracker_version": "v3",
+        "initialization": tracker.initialization,
+        "identity_verified": False,
+        "fps": fps,
+        "width": width,
+        "height": height,
+
+        "tracking_seconds": elapsed,
+
+        "tracking_fps": (
+            len(rows) / elapsed
+            if elapsed
+            else None
+        ),
+
+        "counts": counts,
+
+        "repetitions": repetitions,
+
+        "rep_metrics": summarize_reps(
+            rows,
+            repetitions,
+            fps=fps,
+            initialization=tracker.initialization,
+        ),
+
+        "frames": rows,
+    }
+
+    JobStorage.write_json(
+        output_dir / "barbell_tracking.json",
+        result,
+    )
+
+    return result
+========== analysis\evidence_builder.py ==========
+"""Join existing CV outputs without rerunning inference or grading form."""
+from collections import Counter
+from .tracking_quality import TrackingQualityEvaluator
+from .quality_checks import finite, landmark_quality, plate_usable
+
+def index_frames(records):
+    result = {r['frame_id']: r for r in records}
+    if len(result) != len(records):
+        raise ValueError('Duplicate frame IDs')
+    return result
+
+def build_evidence(pose, tracking):
+    meta = pose['metadata']
+    for key in ('fps','width','height'):
+        if meta[key] != tracking[key]:
+            raise ValueError(f'Input mismatch: {key}')
+    p, b = index_frames(pose['frames']), index_frames(tracking['frames'])
+    if not p or p.keys() != b.keys():
+        raise ValueError('Pose and tracking frame IDs differ or are empty')
+    if any(p[i]['timestamp_ms'] != b[i]['timestamp_ms'] for i in p):
+        raise ValueError('Frame timestamps differ')
+    side = pose['selected_side']
+    if side not in ('left','right'):
+        raise ValueError('Invalid selected side')
+    warnings = []
+    if meta['frame_count'] != len(p):
+        warnings.append(f"Metadata reports {meta['frame_count']} frames; {len(p)} records processed. Cause unknown.")
+    stats = {r['rep_id']:r for r in tracking['rep_metrics']}
+    reps = []
+    seen = set()
+    for r in tracking['repetitions']:
+        rid = r['rep_id']
+        if rid in seen: raise ValueError('Duplicate repetition ID')
+        seen.add(rid)
+        start, bottom, end = (r[k] for k in ('start_frame','bottom_frame','end_frame'))
+        if not start <= bottom <= end or any(i not in p for i in range(start,end+1)):
+            raise ValueError(f'Invalid frame range for rep {rid}')
+        ids = list(range(start,end+1))
+        landmarks = p[bottom].get('landmarks') or {}
+        quality = {k:landmark_quality(landmarks.get(f'{side}_{k}')) for k in ('shoulder','hip','knee','ankle','heel','foot_index')}
+        valid = [i for i in ids if plate_usable(b[i])]
+        offsets = [i for i in valid if finite(b[i].get('midfoot_x'))]
+        metric_coverage = {k:sum(finite((p[i].get('metrics') or {}).get(k)) for i in ids)/len(ids) for k in ('knee_angle','hip_angle','back_angle','depth_proxy_px','midfoot_x')}
+        stored = dict(stats[rid])
+        evaluator = TrackingQualityEvaluator()
+        initialization = next((b[i].get('initialization') for i in sorted(b) if i <= end and b[i].get('initialization')), None)
+        tracking_quality = evaluator.evaluate([b[i] for i in ids], meta['fps'], initialization=initialization, identity_verified=False)
+        tracking_quality['measurement_quality'] = evaluator.measurement_quality(stored, tracking_quality)
+        stored['quality'] = tracking_quality
+        if stored['frames'] != len(ids) or stored['valid_frames'] != len(valid):
+            warnings.append(f'Rep {rid}: stored tracking counts differ from frame-level checks')
+        reps.append({'rep_id':rid, 'timing':{k:r[k] for k in ('start_frame','bottom_frame','end_frame','start_time','bottom_time','end_time','duration','descent_duration','ascent_duration')},
+            'biomechanics':{k:r[k] for k in ('min_knee_angle','min_hip_angle','min_back_angle','raw_min_knee_angle','raw_min_hip_angle','raw_min_back_angle','bottom_metrics','raw_bottom_metrics')},
+            'barbell':{k:v for k,v in stored.items() if k!='rep_id'},
+            'bottom_plate':b[bottom], 'quality':{'bottom_landmarks':quality,'raw_metric_coverage':metric_coverage,'plate_coverage':len(valid)/len(ids),'midfoot_coverage':len(offsets)/len(ids),'unavailable_plate_frames':[i for i in ids if i not in valid]},
+            'limitations':['2D projected geometry; camera perspective not validated','Plate centre is a barbell-axis proxy','Hip and knee joint centres are not hip crease and patella landmarks','Landmark quality scores and tracking coverage are not accuracy estimates']})
+    if seen != set(stats): raise ValueError('Repetition metric IDs differ')
+    counts = dict(Counter(f.get('status','unknown') for f in b.values()))
+    if any(counts.get(k,0)!=v for k,v in tracking['counts'].items()): warnings.append('Stored tracking counts differ from frame records')
+    return {'schema_version':'1.0','video':{**meta,'processed_frame_count':len(p),'first_timestamp_ms':p[min(p)]['timestamp_ms'],'last_timestamp_ms':p[max(p)]['timestamp_ms']},'pose':{'selected_side':side,'side_quality_scores':pose.get('side_quality_scores')},'tracking':{'mode':tracking['mode'],'counts':counts,'coverage':sum(plate_usable(f) for f in b.values())/len(b),'tracking_seconds':tracking.get('tracking_seconds'),'tracking_fps':tracking.get('tracking_fps')},'quality_policy':{'landmark_visibility_min':0.6,'landmark_presence_min':0.6,'purpose':'Engineering quality checks only'},'warnings':warnings,'repetition_count':len(reps),'repetitions':reps}
+========== biomechanics\rep_quality.py ==========
+
+import math
+
+from copy import deepcopy
+
+
+class RepetitionQualityEvaluator:
+
+    # Provisional engineering heuristics.
+    # These are NOT document-derived squat standards.
+
+    MAX_RETURN_FRACTION = 2.0
+    MIN_KNEE_COVERAGE = 0.8
+    WEAK_KNEE_EXCURSION = 30.0
+
+    @staticmethod
+    def finite(value):
+
+        return (
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and math.isfinite(value)
+        )
+
+    def evaluate(self, repetition):
+
+        segmentation = repetition.get(
+            "segmentation", {}
+        )
+
+        knee = segmentation.get(
+            "knee_evidence", {}
+        )
+
+        warnings = list(
+            segmentation.get("warnings", [])
+        )
+
+        return_fraction = segmentation.get(
+            "return_fraction"
+        )
+
+        knee_coverage = knee.get("coverage")
+        knee_excursion = knee.get("excursion_deg")
+
+        excessive_return = (
+            self.finite(return_fraction)
+            and return_fraction > self.MAX_RETURN_FRACTION
+        )
+
+        incomplete_knee = (
+            not self.finite(knee_coverage)
+            or knee_coverage < self.MIN_KNEE_COVERAGE
+        )
+
+        weak_knee = (
+            not self.finite(knee_excursion)
+            or knee_excursion < self.WEAK_KNEE_EXCURSION
+        )
+
+        if excessive_return:
+            warnings.append(
+                "Estimated ascent is disproportionately "
+                "large relative to the preceding descent."
+            )
+
+        if weak_knee:
+            warnings.append(
+                "Limited knee excursion provides weak "
+                "corroboration of an independent movement cycle."
+            )
+
+        suspicious = (
+            excessive_return
+            and incomplete_knee
+            and weak_knee
+        )
+
+        if suspicious:
+            status = "suspicious"
+
+        elif warnings or (
+            segmentation.get("quality") != "supported"
+        ):
+            status = "uncertain"
+
+        else:
+            status = "supported"
+
+        return {
+            "status": status,
+            "eligible_for_assessment": not suspicious,
+
+            "flags": {
+                "excessive_return": excessive_return,
+                "incomplete_knee_evidence": incomplete_knee,
+                "weak_knee_excursion": weak_knee,
+            },
+
+            "warnings": list(dict.fromkeys(warnings)),
+
+            "policy": {
+                "maximum_return_fraction":
+                    self.MAX_RETURN_FRACTION,
+
+                "minimum_knee_coverage":
+                    self.MIN_KNEE_COVERAGE,
+
+                "weak_knee_excursion_deg":
+                    self.WEAK_KNEE_EXCURSION,
+
+                "purpose": (
+                    "Movement segmentation quality only; "
+                    "not squat technique compliance."
+                ),
+            },
+        }
+
+    def evaluate_all(self, repetitions):
+
+        accepted = []
+        excluded = []
+
+        for candidate in repetitions:
+
+            candidate = deepcopy(candidate)
+
+            candidate["candidate_id"] = candidate["rep_id"]
+
+            quality = self.evaluate(candidate)
+
+            candidate["segmentation_validation"] = quality
+
+            if quality["eligible_for_assessment"]:
+
+                candidate["rep_id"] = len(accepted) + 1
+
+                accepted.append(candidate)
+
+            else:
+
+                excluded.append(candidate)
+
+        return {
+            "candidate_count": len(repetitions),
+            "accepted_count": len(accepted),
+            "excluded_count": len(excluded),
+            "repetitions": accepted,
+            "excluded_candidates": excluded,
+        }
+========== BACKEND DIRECTORY ==========
+.venv
+agent
+analysis
+api
+biomechanics
+evaluation
+retrieval
+scripts
+services
+skills
+tracking
+vision
+__pycache__
+.env
+agent_source.txt
+backend_integration_source.txt
+config.py
+evidence_quality_source.txt
+rep_integration_source.txt
+requirements.txt
+segmentation_source.txt
+tracking_source.txt
+tracking_v3_source.txt
+========== FFMPEG ==========
+
+CommandType     Name                                               Version    Source                               
+-----------     ----                                               -------    ------                               
+Application     ffmpeg.exe                                         1.0.0.0    C:\ProgramData\chocolatey\bin\ffmp...
+========== NODE ==========
+v20.15.0
+========== NPM ==========
+10.2.0
+
+

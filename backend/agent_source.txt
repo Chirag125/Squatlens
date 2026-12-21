@@ -1,0 +1,2397 @@
+﻿
+========== agent\assessment_builder.py ==========
+
+from agent.schemas import RepetitionAssessment
+
+
+class AssessmentBuilder:
+
+    def __init__(self):
+
+        self.visual_criteria = {
+            "squat_depth",
+            "foot_contact",
+        }
+
+    @staticmethod
+    def _unique(items):
+
+        return list(
+            dict.fromkeys(
+                item
+                for item in items
+                if item
+            )
+        )
+
+    @staticmethod
+    def _format_value(value):
+
+        if isinstance(value, float):
+
+            return f"{value:.2f}"
+
+        return str(value)
+
+    def _format_observations(
+        self,
+        observations,
+    ):
+
+        descriptions = []
+
+        for item in observations:
+
+            name = item["name"].replace(
+                "_",
+                " ",
+            )
+
+            value = self._format_value(
+                item["value"]
+            )
+
+            unit = item.get("unit") or ""
+
+            description = (
+                f"{name.capitalize()}: "
+                f"{value} {unit}"
+            ).strip()
+
+            interpretation = item.get(
+                "interpretation"
+            )
+
+            if interpretation:
+
+                description += (
+                    f" ({interpretation})"
+                )
+
+            descriptions.append(description)
+
+        return "; ".join(descriptions)
+
+    @staticmethod
+    def _get_document_ids(criterion):
+
+        return list(
+            dict.fromkeys(
+                item["chunk_id"]
+                for item in criterion[
+                    "document_evidence"
+                ]["chunk_references"]
+            )
+        )
+
+    @staticmethod
+    def _get_visual_result(
+        criterion_id,
+        visual_results,
+    ):
+
+        for result in visual_results:
+
+            if criterion_id in result[
+                "criterion_ids"
+            ]:
+
+                return result
+
+        return None
+
+    @staticmethod
+    def _get_visual_failure(
+        criterion_id,
+        failures,
+    ):
+
+        for failure in failures:
+
+            if criterion_id in failure[
+                "criterion_ids"
+            ]:
+
+                return failure
+
+        return None
+
+    def _depth_observation(self, result):
+
+        observation = result["observation"]
+
+        hip = observation[
+            "hip_crease_visibility"
+        ]
+
+        knee = observation[
+            "knee_top_visibility"
+        ]
+
+        relation = observation[
+            "depth_relation"
+        ]
+
+        uncertainties = []
+
+        if hip == "clear" and knee == "clear":
+
+            assessability = "clear"
+
+        elif "out_of_frame" in (hip, knee):
+
+            assessability = "unavailable"
+
+        elif "occluded" in (hip, knee):
+
+            assessability = "occluded"
+
+        else:
+
+            assessability = "partial"
+
+        text = (
+            f"Local VLM reports hip crease "
+            f"visibility as {hip} and kneecap "
+            f"visibility as {knee}."
+        )
+
+        if (
+            assessability == "clear"
+            and relation != "uncertain"
+        ):
+
+            text += (
+                " Estimated hip crease relation "
+                f"to the kneecap: {relation}."
+            )
+
+        else:
+
+            uncertainties.append(
+                "Exact anatomical depth cannot "
+                "be established from the selected "
+                "image."
+            )
+
+        uncertainties.append(
+            "Local VLM observations are not "
+            "independently verified anatomical "
+            "measurements."
+        )
+
+        return {
+            "visual_assessability": assessability,
+            "visual_observation": text,
+            "uncertainties": uncertainties,
+        }
+
+    def _foot_observation(self, result):
+
+        observation = result["observation"]
+
+        visibility = observation[
+            "foot_visibility"
+        ]
+
+        contact = observation[
+            "heel_contact"
+        ]
+
+        visibility_map = {
+            "clear": "clear",
+            "partial": "partial",
+            "occluded": "occluded",
+            "out_of_frame": "unavailable",
+            "uncertain": "partial",
+        }
+
+        assessability = visibility_map[
+            visibility
+        ]
+
+        text = (
+            "Local VLM reports foot visibility "
+            f"as {visibility}."
+        )
+
+        uncertainties = [
+            "A single selected frame cannot "
+            "establish continuous foot contact "
+            "throughout the repetition."
+        ]
+
+        if (
+            visibility == "clear"
+            and contact != "uncertain"
+        ):
+
+            text += (
+                " Heel contact: "
+                f"{contact.replace('_', ' ')}."
+            )
+
+        else:
+
+            uncertainties.append(
+                "Heel-to-floor contact is not "
+                "clearly established."
+            )
+
+        uncertainties.append(
+            "Visual heel-contact observations "
+            "are not independently verified."
+        )
+
+        return {
+            "visual_assessability": assessability,
+            "visual_observation": text,
+            "uncertainties": uncertainties,
+        }
+
+    def build_finding(
+        self,
+        criterion,
+        visual_results,
+        failures,
+        include_images,
+    ):
+
+        criterion_id = criterion[
+            "criterion_id"
+        ]
+
+        deterministic = criterion[
+            "deterministic_assessment"
+        ]
+
+        observations = deterministic.get(
+            "observations",
+            [],
+        )
+
+        measurement_names = self._unique([
+            item["name"]
+            for item in observations
+        ])
+
+        chunk_ids = self._get_document_ids(
+            criterion
+        )
+
+        uncertainties = list(
+            deterministic.get(
+                "limitations",
+                [],
+            )
+        )
+
+        limitation = criterion.get(
+            "limitation"
+        )
+
+        if limitation:
+
+            uncertainties.append(limitation)
+
+        reason = deterministic.get(
+            "reason",
+            "Insufficient evidence.",
+        )
+
+        explanation = reason
+
+        numerical_description = (
+            self._format_observations(
+                observations
+            )
+        )
+
+        if numerical_description:
+
+            explanation += (
+                "\n\nMeasured evidence: "
+                + numerical_description
+                + "."
+            )
+
+        feedback = (
+            deterministic.get("feedback")
+            or criterion.get("reference_feedback")
+            or "Review the reference standard."
+        )
+
+        finding = {
+            "criterion_id": criterion_id,
+
+            # Preserve conservative deterministic
+            # verdicts. Do not promote a VLM
+            # observation into a definitive verdict.
+
+            "verdict": deterministic.get(
+                "verdict",
+                "cannot_assess",
+            ),
+
+            "visual_assessability": "unavailable",
+
+            "evidence_basis": (
+                "numerical"
+                if measurement_names
+                else "insufficient"
+            ),
+
+            "confidence": "low",
+
+            "visual_observation": (
+                "No automated visual observation "
+                "was performed for this criterion."
+            ),
+
+            "explanation": explanation,
+
+            "feedback": feedback,
+
+            "evidence": {
+                "measurement_names": measurement_names,
+                "frame_ids": [],
+                "chunk_ids": chunk_ids,
+            },
+
+            "uncertainties": uncertainties,
+        }
+
+        if not include_images:
+
+            finding["visual_observation"] = (
+                "Visual inference was disabled."
+            )
+
+        elif criterion_id in self.visual_criteria:
+
+            visual_result = self._get_visual_result(
+                criterion_id,
+                visual_results,
+            )
+
+            failure = self._get_visual_failure(
+                criterion_id,
+                failures,
+            )
+
+            if visual_result:
+
+                allowed_frames = set(
+                    criterion["visual_evidence"][
+                        "frame_ids"
+                    ]
+                )
+
+                frame_id = visual_result[
+                    "frame_id"
+                ]
+
+                if frame_id not in allowed_frames:
+
+                    raise ValueError(
+                        f"Invalid visual frame "
+                        f"{frame_id} for "
+                        f"{criterion_id}"
+                    )
+
+                if criterion_id == "squat_depth":
+
+                    visual = self._depth_observation(
+                        visual_result
+                    )
+
+                else:
+
+                    visual = self._foot_observation(
+                        visual_result
+                    )
+
+                finding[
+                    "visual_assessability"
+                ] = visual[
+                    "visual_assessability"
+                ]
+
+                finding[
+                    "visual_observation"
+                ] = visual[
+                    "visual_observation"
+                ]
+
+                finding[
+                    "uncertainties"
+                ].extend(
+                    visual["uncertainties"]
+                )
+
+                finding["evidence"][
+                    "frame_ids"
+                ] = [frame_id]
+
+                finding["evidence_basis"] = (
+                    "combined"
+                    if measurement_names
+                    else "visual"
+                )
+
+                finding["explanation"] += (
+                    "\n\nVisual evidence: "
+                    + visual["visual_observation"]
+                )
+
+                # Visual feedback supplements the
+                # skill-derived feedback.
+
+                if criterion_id == "squat_depth":
+
+                    if visual[
+                        "visual_assessability"
+                    ] != "clear":
+
+                        finding["feedback"] += (
+                            " Record from a clear "
+                            "side view where the "
+                            "hip crease and knee "
+                            "are visible."
+                        )
+
+                elif criterion_id == "foot_contact":
+
+                    if visual[
+                        "visual_assessability"
+                    ] != "clear":
+
+                        finding["feedback"] += (
+                            " Keep the heel and "
+                            "floor contact point "
+                            "visible in the recording."
+                        )
+
+            elif failure:
+
+                finding["visual_observation"] = (
+                    "Local visual inference failed. "
+                    "Deterministic evidence was retained."
+                )
+
+                finding["uncertainties"].append(
+                    "Visual model output was unavailable."
+                )
+
+            else:
+
+                finding["visual_observation"] = (
+                    "No suitable visual evidence "
+                    "frame was selected."
+                )
+
+        finding["uncertainties"] = self._unique(
+            finding["uncertainties"]
+        )
+
+        return finding
+
+    def build(
+        self,
+        context,
+        visual_output=None,
+        include_images=True,
+    ):
+
+        visual_output = visual_output or {}
+
+        visual_results = visual_output.get(
+            "observations",
+            [],
+        )
+
+        failures = visual_output.get(
+            "failures",
+            [],
+        )
+
+        findings = []
+
+        for criterion in context["criteria"]:
+
+            finding = self.build_finding(
+                criterion=criterion,
+                visual_results=visual_results,
+                failures=failures,
+                include_images=include_images,
+            )
+
+            findings.append(finding)
+
+        verdict_counts = {
+            "meets": 0,
+            "does_not_meet": 0,
+            "cannot_assess": 0,
+        }
+
+        for finding in findings:
+
+            verdict_counts[
+                finding["verdict"]
+            ] += 1
+
+        numerical_count = sum(
+            bool(
+                item["evidence"][
+                    "measurement_names"
+                ]
+            )
+            for item in findings
+        )
+
+        visual_count = sum(
+            bool(
+                item["evidence"]["frame_ids"]
+            )
+            for item in findings
+        )
+
+        summary = (
+            f"Repetition {context['rep_id']} "
+            f"was evaluated against "
+            f"{len(findings)} criteria. "
+            f"Numerical evidence was available "
+            f"for {numerical_count} criteria. "
+            f"Automated visual observations were "
+            f"available for {visual_count} criteria. "
+            f"{verdict_counts['cannot_assess']} "
+            f"criteria could not be conclusively "
+            f"assessed."
+        )
+
+        strengths = [
+            item["criterion_id"]
+            for item in findings
+            if item["verdict"] == "meets"
+        ]
+
+        improvement_priorities = [
+            item["feedback"]
+            for item in findings
+            if item["verdict"] == "does_not_meet"
+        ]
+
+        limitations = list(
+            context.get("limitations", [])
+        )
+
+        limitations.extend([
+            "Numerical proxies do not establish "
+            "exact anatomical compliance.",
+
+            "Visual observations are generated "
+            "from selected still frames.",
+
+            "Local VLM observations are not "
+            "independently verified.",
+
+            "Retrieved passages are associated "
+            "with criteria; citation validity "
+            "does not establish claim entailment.",
+        ])
+
+        if failures:
+
+            limitations.append(
+                "One or more visual inference "
+                "requests failed. Deterministic "
+                "fallback was used."
+            )
+
+        assessment = RepetitionAssessment(
+            rep_id=context["rep_id"],
+            findings=findings,
+            summary=summary,
+            strengths=self._unique(strengths),
+            improvement_priorities=self._unique(
+                improvement_priorities
+            ),
+            limitations=self._unique(
+                limitations
+            ),
+        )
+
+        return assessment.model_dump(
+            mode="json"
+        )
+
+
+========== agent\assessor.py ==========
+
+import os
+import time
+
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from agent.visual_observer import VisualObserver
+from agent.assessment_builder import AssessmentBuilder
+from agent.validator import AssessmentValidator
+
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+load_dotenv(BACKEND_DIR / ".env")
+
+
+class MultimodalAssessor:
+
+    def __init__(self, model=None):
+
+        self.model = (
+            model
+            or os.getenv("OLLAMA_MODEL")
+            or "qwen3-vl:2b"
+        )
+
+        self.provider = os.getenv(
+            "LLM_PROVIDER",
+            "ollama",
+        )
+
+        if self.provider != "ollama":
+
+            raise ValueError(
+                "Selective assessment currently "
+                "supports the Ollama provider."
+            )
+
+        self.visual_enabled = (
+            os.getenv(
+                "VISUAL_ENABLED",
+                "true",
+            ).lower()
+            in {"true", "1", "yes"}
+        )
+
+        self.builder = AssessmentBuilder()
+
+        self.observer = None
+
+        if self.visual_enabled:
+
+            self.observer = VisualObserver(
+                model=self.model
+            )
+
+    @staticmethod
+    def _empty_visual_output():
+
+        return {
+            "observations": [],
+            "failures": [],
+            "statistics": {
+                "selected_frames": 0,
+                "successful_frames": 0,
+                "failed_frames": 0,
+                "inference_seconds": 0.0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+            },
+        }
+
+    def assess(
+        self,
+        context,
+        image_dir,
+        include_images=True,
+    ):
+
+        total_start = time.perf_counter()
+
+        preparation_start = time.perf_counter()
+
+        use_visual = (
+            include_images
+            and self.visual_enabled
+            and self.observer is not None
+        )
+
+        visual_output = self._empty_visual_output()
+
+        preparation_seconds = (
+            time.perf_counter()
+            - preparation_start
+        )
+
+        print("\n=== SELECTIVE ASSESSMENT ===")
+
+        print("Model:", self.model)
+
+        print(
+            "Repetition:",
+            context["rep_id"],
+        )
+
+        print(
+            "Criteria:",
+            len(context["criteria"]),
+        )
+
+        print(
+            "Visual inference enabled:",
+            use_visual,
+        )
+
+        if use_visual:
+
+            visual_output = self.observer.observe(
+                context=context,
+                image_dir=image_dir,
+                include_images=True,
+            )
+
+        build_start = time.perf_counter()
+
+        assessment = self.builder.build(
+            context=context,
+            visual_output=visual_output,
+            include_images=use_visual,
+        )
+
+        build_seconds = (
+            time.perf_counter()
+            - build_start
+        )
+
+        # Validate before returning anything to
+        # the application.
+
+        validation_start = time.perf_counter()
+
+        validator = AssessmentValidator(
+            context,
+            include_images=use_visual,
+        )
+
+        validation = validator.validate(
+            assessment
+        )
+
+        fallback_used = bool(
+            visual_output["failures"]
+        )
+
+        if not validation["valid"]:
+
+            print(
+                "\nSelective assessment failed "
+                "evidence validation."
+            )
+
+            print(validation["issues"])
+
+            print(
+                "Rebuilding without visual evidence."
+            )
+
+            fallback_used = True
+
+            assessment = self.builder.build(
+                context=context,
+                visual_output=None,
+                include_images=False,
+            )
+
+            assessment["limitations"].append(
+                "Visual-enhanced assessment failed "
+                "evidence validation. A deterministic "
+                "fallback assessment was generated."
+            )
+
+            validator = AssessmentValidator(
+                context,
+                include_images=False,
+            )
+
+            validation = validator.validate(
+                assessment
+            )
+
+            if not validation["valid"]:
+
+                raise RuntimeError(
+                    "Deterministic fallback failed "
+                    f"validation: {validation['issues']}"
+                )
+
+        validation_seconds = (
+            time.perf_counter()
+            - validation_start
+        )
+
+        total_seconds = (
+            time.perf_counter()
+            - total_start
+        )
+
+        visual_statistics = visual_output[
+            "statistics"
+        ]
+
+        input_tokens = visual_statistics[
+            "input_tokens"
+        ]
+
+        output_tokens = visual_statistics[
+            "output_tokens"
+        ]
+
+        inference_seconds = visual_statistics[
+            "inference_seconds"
+        ]
+
+        statistics = {
+            "provider": "ollama",
+
+            "model": self.model,
+
+            "architecture": "selective_visual",
+
+            "rep_id": context["rep_id"],
+
+            "retrieval_mode": context[
+                "retrieval_configuration"
+            ]["mode"],
+
+            "images_included": use_visual,
+
+            "image_count": visual_statistics[
+                "selected_frames"
+            ],
+
+            "total_image_submissions": (
+                visual_statistics["selected_frames"]
+            ),
+
+            "successful_visual_requests": (
+                visual_statistics["successful_frames"]
+            ),
+
+            "failed_visual_requests": (
+                visual_statistics["failed_frames"]
+            ),
+
+            "document_chunk_count": len(
+                context["document_registry"]
+            ),
+
+            "document_chunks_sent_to_vlm": 0,
+
+            "criteria_count": len(
+                context["criteria"]
+            ),
+
+            "group_count": 0,
+
+            "preparation_seconds": (
+                preparation_seconds
+            ),
+
+            "inference_seconds": (
+                inference_seconds
+            ),
+
+            "assessment_build_seconds": (
+                build_seconds
+            ),
+
+            "validation_seconds": (
+                validation_seconds
+            ),
+
+            "total_seconds": total_seconds,
+
+            "input_tokens": input_tokens,
+
+            "output_tokens": output_tokens,
+
+            "total_tokens": (
+                input_tokens + output_tokens
+            ),
+
+            "fallback_used": fallback_used,
+
+            "groups": [],
+
+            "visual_observations": (
+                visual_output["observations"]
+            ),
+
+            "visual_failures": (
+                visual_output["failures"]
+            ),
+
+            "usage": None,
+        }
+
+        print("\n=== ASSESSMENT COMPLETE ===")
+
+        print(
+            "Visual requests:",
+            visual_statistics["selected_frames"],
+        )
+
+        print(
+            "Successful visual requests:",
+            visual_statistics["successful_frames"],
+        )
+
+        print(
+            "Failed visual requests:",
+            visual_statistics["failed_frames"],
+        )
+
+        print(
+            "Inference seconds:",
+            round(inference_seconds, 3),
+        )
+
+        print(
+            "Assessment construction seconds:",
+            round(build_seconds, 3),
+        )
+
+        print(
+            "Validation seconds:",
+            round(validation_seconds, 3),
+        )
+
+        print(
+            "Total seconds:",
+            round(total_seconds, 3),
+        )
+
+        print(
+            "Fallback used:",
+            fallback_used,
+        )
+
+        return {
+            "assessment": assessment,
+            "statistics": statistics,
+        }
+
+
+========== agent\schemas.py ==========
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+
+Verdict = Literal[
+    "meets",
+    "does_not_meet",
+    "cannot_assess",
+]
+
+VisualAssessability = Literal[
+    "clear",
+    "partial",
+    "occluded",
+    "unsuitable_view",
+    "unavailable",
+]
+
+EvidenceBasis = Literal[
+    "numerical",
+    "visual",
+    "combined",
+    "insufficient",
+]
+
+Confidence = Literal[
+    "high",
+    "medium",
+    "low",
+]
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class EvidenceReference(StrictModel):
+    measurement_names: list[str]
+    frame_ids: list[int]
+    chunk_ids: list[str]
+
+
+class CriterionAssessment(StrictModel):
+    criterion_id: str
+
+    verdict: Verdict
+    visual_assessability: VisualAssessability
+    evidence_basis: EvidenceBasis
+    confidence: Confidence
+
+    visual_observation: str
+    explanation: str
+    feedback: str
+
+    evidence: EvidenceReference
+    uncertainties: list[str]
+
+
+class RepetitionAssessment(StrictModel):
+    rep_id: int
+
+    findings: list[CriterionAssessment]
+
+    summary: str
+    strengths: list[str]
+    improvement_priorities: list[str]
+    limitations: list[str]
+
+========== agent\validator.py ==========
+from collections import Counter
+
+from agent.schemas import RepetitionAssessment
+
+
+class AssessmentValidator:
+
+    # These criteria cannot be conclusively assessed
+    # using our current sparse-frame pipeline.
+    RESTRICTED_CRITERIA = {
+        "vertical_bar_path",
+        "midfoot_alignment",
+        "back_angle",
+        "hip_drive",
+        "knee_alignment",
+        "stance",
+        "eye_gaze",
+        "bar_placement",
+        "rack_height",
+    }
+
+    def __init__(self, context, include_images=True):
+
+        self.context = context
+        self.include_images = include_images
+
+        self.criteria = {
+            item["criterion_id"]: item
+            for item in context["criteria"]
+        }
+
+        self.images = {
+            item["frame_id"]: item
+            for item in context["image_registry"]
+        }
+
+        self.documents = {
+            item["chunk_id"]: item
+            for item in context["document_registry"]
+        }
+
+    @staticmethod
+    def _issue(
+        criterion_id,
+        code,
+        message,
+        severity="error",
+    ):
+
+        return {
+            "criterion_id": criterion_id,
+            "code": code,
+            "message": message,
+            "severity": severity,
+        }
+
+    def _validate_structure(self, assessment):
+
+        issues = []
+
+        if assessment["rep_id"] != self.context["rep_id"]:
+
+            issues.append(
+                self._issue(
+                    None,
+                    "rep_id_mismatch",
+                    "Assessment repetition ID is incorrect.",
+                )
+            )
+
+        expected = set(self.criteria)
+
+        counts = Counter(
+            finding["criterion_id"]
+            for finding in assessment["findings"]
+        )
+
+        actual = set(counts)
+
+        for criterion_id in sorted(expected - actual):
+
+            issues.append(
+                self._issue(
+                    criterion_id,
+                    "missing_criterion",
+                    "Required criterion is missing.",
+                )
+            )
+
+        for criterion_id in sorted(actual - expected):
+
+            issues.append(
+                self._issue(
+                    criterion_id,
+                    "unknown_criterion",
+                    "Criterion does not exist in the skill.",
+                )
+            )
+
+        for criterion_id, count in counts.items():
+
+            if count > 1:
+
+                issues.append(
+                    self._issue(
+                        criterion_id,
+                        "duplicate_criterion",
+                        "Criterion appears multiple times.",
+                    )
+                )
+
+        return issues
+
+    def _validate_references(
+        self,
+        finding,
+        criterion,
+    ):
+
+        issues = []
+
+        criterion_id = finding["criterion_id"]
+        evidence = finding["evidence"]
+
+        observations = criterion[
+            "deterministic_assessment"
+        ]["observations"]
+
+        allowed_measurements = {
+            observation["name"]
+            for observation in observations
+        }
+
+        allowed_frames = (
+            set(
+                criterion["visual_evidence"]["frame_ids"]
+            )
+            if self.include_images
+            else set()
+        )
+
+        allowed_chunks = {
+            reference["chunk_id"]
+
+            for reference in criterion[
+                "document_evidence"
+            ]["chunk_references"]
+        }
+
+        reference_groups = [
+            (
+                "measurement",
+                evidence["measurement_names"],
+                allowed_measurements,
+            ),
+            (
+                "frame",
+                evidence["frame_ids"],
+                allowed_frames,
+            ),
+            (
+                "chunk",
+                evidence["chunk_ids"],
+                allowed_chunks,
+            ),
+        ]
+
+        for name, references, allowed in reference_groups:
+
+            for reference in references:
+
+                if reference not in allowed:
+
+                    issues.append(
+                        self._issue(
+                            criterion_id,
+                            f"invalid_{name}_reference",
+                            f"Unsupported {name}: {reference}",
+                        )
+                    )
+
+            if len(references) != len(set(references)):
+
+                issues.append(
+                    self._issue(
+                        criterion_id,
+                        f"duplicate_{name}_reference",
+                        f"Repeated {name} references.",
+                        severity="warning",
+                    )
+                )
+
+        return issues
+
+    def _validate_verdict(
+        self,
+        finding,
+        criterion,
+    ):
+
+        issues = []
+
+        criterion_id = finding["criterion_id"]
+
+        verdict = finding["verdict"]
+
+        visual = finding["visual_assessability"]
+
+        basis = finding["evidence_basis"]
+
+        evidence = finding["evidence"]
+
+        deterministic = criterion[
+            "deterministic_assessment"
+        ]
+
+        has_measurements = bool(
+            evidence["measurement_names"]
+        )
+
+        has_frames = bool(
+            evidence["frame_ids"]
+        )
+
+        if basis == "numerical" and not has_measurements:
+
+            issues.append(
+                self._issue(
+                    criterion_id,
+                    "missing_numerical_evidence",
+                    "Numerical basis requires measurements.",
+                )
+            )
+
+        if basis == "visual" and not has_frames:
+
+            issues.append(
+                self._issue(
+                    criterion_id,
+                    "missing_visual_evidence",
+                    "Visual basis requires frame references.",
+                )
+            )
+
+        if basis == "combined" and not (
+            has_measurements and has_frames
+        ):
+
+            issues.append(
+                self._issue(
+                    criterion_id,
+                    "missing_combined_evidence",
+                    "Combined basis requires both modalities.",
+                )
+            )
+
+        if not self.include_images:
+
+            if visual != "unavailable":
+
+                issues.append(
+                    self._issue(
+                        criterion_id,
+                        "images_not_supplied",
+                        "Visual assessment attempted without images.",
+                    )
+                )
+
+        if verdict == "cannot_assess":
+
+            return issues
+
+        if basis == "insufficient":
+
+            issues.append(
+                self._issue(
+                    criterion_id,
+                    "insufficient_evidence_verdict",
+                    "Definitive verdict uses insufficient evidence.",
+                )
+            )
+
+        if deterministic["verdict"] == "cannot_assess":
+
+            if (
+                visual != "clear"
+                or not has_frames
+                or basis not in {"visual", "combined"}
+            ):
+
+                issues.append(
+                    self._issue(
+                        criterion_id,
+                        "unsupported_verdict_upgrade",
+                        "Definitive verdict requires clear "
+                        "and relevant visual evidence.",
+                    )
+                )
+
+        if criterion_id in self.RESTRICTED_CRITERIA:
+
+            issues.append(
+                self._issue(
+                    criterion_id,
+                    "restricted_criterion",
+                    "Current pipeline cannot establish "
+                    "definitive compliance for this criterion.",
+                )
+            )
+
+        if (
+            criterion_id == "foot_contact"
+            and verdict == "meets"
+        ):
+
+            issues.append(
+                self._issue(
+                    criterion_id,
+                    "continuous_contact_not_established",
+                    "Sparse keyframes cannot establish "
+                    "continuous floor contact.",
+                )
+            )
+
+        if (
+            criterion_id == "squat_depth"
+            and deterministic["verdict"] == "cannot_assess"
+        ):
+
+            bottom_frame = self.context[
+                "timing"
+            ]["bottom_frame"]
+
+            if bottom_frame not in evidence["frame_ids"]:
+
+                issues.append(
+                    self._issue(
+                        criterion_id,
+                        "missing_bottom_frame",
+                        "Depth assessment requires the bottom frame.",
+                    )
+                )
+
+        return issues
+
+    def _resolve_evidence(
+        self,
+        finding,
+        criterion,
+    ):
+
+        evidence = finding["evidence"]
+
+        observation_map = {
+            observation["name"]: observation
+
+            for observation in criterion[
+                "deterministic_assessment"
+            ]["observations"]
+        }
+
+        measurements = [
+            observation_map[name]
+
+            for name in dict.fromkeys(
+                evidence["measurement_names"]
+            )
+
+            if name in observation_map
+        ]
+
+        frames = [
+            self.images[frame_id]
+
+            for frame_id in dict.fromkeys(
+                evidence["frame_ids"]
+            )
+
+            if frame_id in self.images
+        ]
+
+        passages = []
+
+        for chunk_id in dict.fromkeys(
+            evidence["chunk_ids"]
+        ):
+
+            if chunk_id not in self.documents:
+                continue
+
+            document = self.documents[chunk_id]
+
+            passages.append({
+                "chunk_id": chunk_id,
+
+                "document": document["document"],
+
+                "reference_page": (
+                    document["reference_page"]
+                ),
+
+                "pdf_page": document["pdf_page"],
+            })
+
+        return {
+            "measurements": measurements,
+
+            "frames": frames,
+
+            "retrieved_passage_citations": passages,
+
+            "skill_citations": criterion[
+                "skill_citations"
+            ],
+        }
+
+    def validate(self, assessment):
+
+        # Validate schema even if this method is called
+        # independently of the LLM assessor.
+
+        assessment = (
+            RepetitionAssessment
+            .model_validate(assessment)
+            .model_dump(mode="json")
+        )
+
+        issues = self._validate_structure(
+            assessment
+        )
+
+        resolved_findings = []
+
+        for finding in assessment["findings"]:
+
+            criterion_id = finding["criterion_id"]
+
+            if criterion_id not in self.criteria:
+                continue
+
+            criterion = self.criteria[criterion_id]
+
+            reference_issues = self._validate_references(
+                finding,
+                criterion,
+            )
+
+            verdict_issues = self._validate_verdict(
+                finding,
+                criterion,
+            )
+
+            finding_issues = (
+                reference_issues + verdict_issues
+            )
+
+            issues.extend(finding_issues)
+
+            has_errors = any(
+                issue["severity"] == "error"
+                for issue in finding_issues
+            )
+
+            resolved = {
+                **finding,
+
+                "criterion_name": criterion[
+                    "criterion_name"
+                ],
+
+                "standard": criterion["standard"],
+
+                "timing": self.context["timing"],
+
+                "validation_passed": not has_errors,
+
+                "resolved_evidence": (
+                    self._resolve_evidence(
+                        finding,
+                        criterion,
+                    )
+                    if not has_errors
+                    else None
+                ),
+            }
+
+            resolved_findings.append(resolved)
+
+        error_count = sum(
+            issue["severity"] == "error"
+            for issue in issues
+        )
+
+        warning_count = sum(
+            issue["severity"] == "warning"
+            for issue in issues
+        )
+
+        return {
+            "valid": error_count == 0,
+
+            "error_count": error_count,
+
+            "warning_count": warning_count,
+
+            "issues": issues,
+
+            "findings": resolved_findings,
+        }
+
+========== agent\rules_engine.py ==========
+import math
+
+from agent.skill_loader import SkillLoader
+
+
+class RulesEngine:
+
+    def __init__(self, skill_loader=None):
+
+        self.skill_loader = (
+            skill_loader or SkillLoader()
+        )
+
+       
+        self.handlers = {
+    "squat_depth": self._assess_depth,
+    "vertical_bar_path": self._assess_bar_path,
+    "midfoot_alignment": self._assess_midfoot,
+    "back_angle": self._assess_back_angle,
+    "hip_drive": self._assess_hip_drive,
+    "foot_contact": self._assess_foot_contact,
+                        }
+
+    @staticmethod
+    def _valid_number(value):
+
+        return (
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and math.isfinite(value)
+        )
+
+    @staticmethod
+    def _observation(
+        name,
+        value,
+        unit,
+        interpretation,
+    ):
+
+        return {
+            "name": name,
+            "value": value,
+            "unit": unit,
+            "interpretation": interpretation,
+        }
+
+    @staticmethod
+    def _valid_coverage(value):
+
+        return (
+            RulesEngine._valid_number(value)
+            and 0 < value <= 1
+        )
+
+    def _base_result(self, evidence):
+
+        criterion = self.skill_loader.get_criterion(
+            evidence["criterion_id"]
+        )
+
+        return {
+            "rep_id": evidence["rep_id"],
+            "criterion_id": criterion["id"],
+            "criterion_name": criterion["name"],
+            "standard": criterion["standard"],
+            "assessment_mode": criterion[
+                "assessment_mode"
+            ],
+            "assessability": "unavailable",
+            "verdict": "cannot_assess",
+            "timing": evidence["timing"],
+            "measurements": evidence["measurements"],
+            "observations": [],
+            "reason": "",
+            "limitations": [
+                criterion["limitation"],
+                *evidence.get("limitations", []),
+            ],
+            "feedback": criterion["feedback"],
+            "citations": self.skill_loader.get_citations(
+                criterion["id"]
+            ),
+        }
+
+    @staticmethod
+    def _insufficient(result, reason):
+
+        result["assessability"] = "insufficient"
+        result["verdict"] = "cannot_assess"
+        result["reason"] = reason
+
+        return result
+
+    @staticmethod
+    def _proxy_result(result, reason):
+
+        result["assessability"] = "proxy_only"
+        result["verdict"] = "cannot_assess"
+        result["reason"] = reason
+
+        return result
+
+    def assess(self, evidence):
+
+        result = self._base_result(evidence)
+
+        mode = evidence["assessment_mode"]
+
+        if mode == "unavailable":
+
+            result["reason"] = (
+                "The current video analysis pipeline "
+                "does not provide sufficient measurements "
+                "for this criterion."
+            )
+
+            return result
+
+        if not evidence["all_paths_available"]:
+
+            return self._insufficient(
+                result,
+                "Required evidence fields are missing "
+                "or unavailable.",
+            )
+
+        handler = self.handlers.get(
+            evidence["criterion_id"]
+        )
+
+        if handler is None:
+
+            return self._insufficient(
+                result,
+                "No validated assessment rule exists "
+                "for this criterion.",
+            )
+
+        return handler(evidence, result)
+
+    def assess_all(self, evidence_list):
+
+        return [
+            self.assess(evidence)
+            for evidence in evidence_list
+        ]
+
+    def _assess_hip_drive(self, evidence, result):
+
+        measurements = evidence["measurements"]
+
+        hip = measurements.get(
+            "temporal.hip_drive.hip_rise_px"
+        )
+
+        shoulder = measurements.get(
+            "temporal.hip_drive.shoulder_rise_px"
+        )
+
+        relative = measurements.get(
+            "temporal.hip_drive.relative_rise_px"
+        )
+
+        horizontal = measurements.get(
+            "temporal.hip_drive.hip_horizontal_delta_px"
+        )
+
+        coverage = measurements.get(
+            "temporal.hip_drive.paired_coverage"
+        )
+
+        bottom_frame = measurements.get(
+            "temporal.hip_drive.bottom_frame"
+        )
+
+        early_frame = measurements.get(
+            "temporal.hip_drive.early_ascent_frame"
+        )
+
+        early_time = measurements.get(
+            "temporal.hip_drive.early_ascent_time"
+        )
+
+        if not all(
+            self._valid_number(value)
+            for value in [
+                hip,
+                shoulder,
+                relative,
+                horizontal,
+                early_time,
+            ]
+        ):
+
+            return self._insufficient(
+                result,
+                "Invalid temporal hip drive measurements.",
+            )
+
+        if not self._valid_coverage(coverage):
+
+            return self._insufficient(
+                result,
+                "Invalid hip and shoulder landmark coverage.",
+            )
+
+        # Verify the derived measurement is consistent.
+
+        if not math.isclose(
+            relative,
+            hip - shoulder,
+            abs_tol=1e-5,
+        ):
+
+            return self._insufficient(
+                result,
+                "Relative hip and shoulder rise is inconsistent.",
+            )
+
+        if not (
+            type(bottom_frame) is int
+            and type(early_frame) is int
+            and bottom_frame == evidence["timing"]["bottom_frame"]
+            and bottom_frame < early_frame
+            <= evidence["timing"]["end_frame"]
+            and evidence["timing"]["bottom_time"]
+            <= early_time
+            <= evidence["timing"]["end_time"]
+        ):
+
+            return self._insufficient(
+                result,
+                "Invalid early ascent interval.",
+            )
+
+        if relative > 0:
+
+            interpretation = (
+                "The estimated hip centre has greater "
+                "upward displacement than the shoulder."
+            )
+
+        elif relative < 0:
+
+            interpretation = (
+                "The estimated shoulder has greater "
+                "upward displacement than the hip centre."
+            )
+
+        else:
+
+            interpretation = (
+                "The estimated hip and shoulder have "
+                "equal vertical displacement."
+            )
+
+        result["observations"].extend([
+
+            self._observation(
+                "hip_rise",
+                hip,
+                "px",
+                "Projected upward displacement of the hip "
+                "during early ascent. Negative values "
+                "indicate downward displacement.",
+            ),
+
+            self._observation(
+                "shoulder_rise",
+                shoulder,
+                "px",
+                "Projected upward displacement of the shoulder.",
+            ),
+
+            self._observation(
+                "relative_hip_shoulder_rise",
+                relative,
+                "px",
+                interpretation,
+            ),
+
+            self._observation(
+                "hip_horizontal_displacement",
+                horizontal,
+                "px",
+                "Signed horizontal displacement of the hip "
+                "in image coordinates.",
+            ),
+
+            self._observation(
+                "landmark_pair_coverage",
+                coverage * 100,
+                "%",
+                "Percentage of early ascent frames with "
+                "usable hip and shoulder landmarks.",
+            ),
+        ])
+
+        result["evidence_window"] = {
+            "start_frame": bottom_frame,
+            "end_frame": early_frame,
+            "start_time": evidence["timing"]["bottom_time"],
+            "end_time": early_time,
+        }
+
+        return self._proxy_result(
+            result,
+            "Projected hip and shoulder displacement "
+            "describes early ascent coordination but does "
+            "not independently establish correct hip drive.",
+        )
+
+    def _assess_depth(self, evidence, result):
+
+        measurements = evidence["measurements"]
+
+        depth = measurements.get(
+            "biomechanics.bottom_metrics.depth_proxy_px"
+        )
+
+        hip = measurements.get(
+            "quality.bottom_landmarks.hip"
+        )
+
+        knee = measurements.get(
+            "quality.bottom_landmarks.knee"
+        )
+
+        if not self._valid_number(depth):
+
+            return self._insufficient(
+                result,
+                "Invalid depth measurement.",
+            )
+
+        if not (
+            isinstance(hip, dict)
+            and isinstance(knee, dict)
+            and hip.get("usable") is True
+            and knee.get("usable") is True
+        ):
+
+            return self._insufficient(
+                result,
+                "Hip or knee landmark failed "
+                "the landmark quality checks.",
+            )
+
+        if depth < 0:
+
+            interpretation = (
+                "The estimated hip joint centre is "
+                "above the estimated knee joint centre."
+            )
+
+        elif depth > 0:
+
+            interpretation = (
+                "The estimated hip joint centre is "
+                "below the estimated knee joint centre."
+            )
+
+        else:
+
+            interpretation = (
+                "The estimated joint centres "
+                "are horizontally aligned."
+            )
+
+        result["observations"].append(
+            self._observation(
+                "depth_proxy",
+                depth,
+                "px",
+                interpretation,
+            )
+        )
+
+        return self._proxy_result(
+            result,
+            "Joint-centre measurements do not directly "
+            "identify the hip crease and top of the patella.",
+        )
+
+    def _assess_bar_path(self, evidence, result):
+
+        measurements = evidence["measurements"]
+
+        horizontal = measurements.get(
+            "barbell.horizontal_range_px"
+        )
+
+        vertical = measurements.get(
+            "barbell.descent_vertical_px"
+        )
+
+        coverage = measurements.get(
+            "barbell.coverage"
+        )
+
+        if not all(
+            self._valid_number(value)
+            for value in [
+                horizontal,
+                vertical,
+                coverage,
+            ]
+        ):
+
+            return self._insufficient(
+                result,
+                "Invalid barbell trajectory measurements.",
+            )
+
+        if (
+            horizontal < 0
+            or vertical <= 0
+            or not 0 < coverage <= 1
+        ):
+
+            return self._insufficient(
+                result,
+                "Invalid trajectory range or coverage.",
+            )
+
+        result["observations"].extend([
+            self._observation(
+                "horizontal_range",
+                horizontal,
+                "px",
+                "Horizontal range of the tracked "
+                "plate centre during the repetition.",
+            ),
+            self._observation(
+                "vertical_descent",
+                vertical,
+                "px",
+                "Vertical descent of the tracked "
+                "plate centre.",
+            ),
+            self._observation(
+                "tracking_coverage",
+                coverage * 100,
+                "%",
+                "Percentage of repetition frames "
+                "with available plate tracking.",
+            ),
+            self._observation(
+                "horizontal_to_descent_ratio",
+                horizontal / vertical * 100,
+                "%",
+                "Full-repetition horizontal range "
+                "relative to vertical descent distance.",
+            ),
+        ])
+
+        return self._proxy_result(
+            result,
+            "The trajectory is projected into 2D, "
+            "the plate centre approximates the bar axis, "
+            "and the reference does not establish a "
+            "numerical deviation tolerance.",
+        )
+
+    def _assess_midfoot(self, evidence, result):
+
+        measurements = evidence["measurements"]
+
+        rmse = measurements.get(
+            "barbell.midfoot_rmse_px"
+        )
+
+        maximum = measurements.get(
+            "barbell.max_abs_midfoot_offset_px"
+        )
+
+        coverage = measurements.get(
+            "barbell.midfoot_coverage"
+        )
+
+        if not all(
+            self._valid_number(value)
+            for value in [
+                rmse,
+                maximum,
+                coverage,
+            ]
+        ):
+
+            return self._insufficient(
+                result,
+                "Invalid midfoot alignment measurements.",
+            )
+
+        if (
+            rmse < 0
+            or maximum < rmse
+            or not 0 < coverage <= 1
+        ):
+
+            return self._insufficient(
+                result,
+                "Invalid midfoot offsets or coverage.",
+            )
+
+        result["observations"].extend([
+            self._observation(
+                "midfoot_rmse",
+                rmse,
+                "px",
+                "Root mean square horizontal offset "
+                "between the plate centre and midfoot.",
+            ),
+            self._observation(
+                "maximum_midfoot_offset",
+                maximum,
+                "px",
+                "Largest absolute projected "
+                "horizontal midfoot offset.",
+            ),
+            self._observation(
+                "midfoot_coverage",
+                coverage * 100,
+                "%",
+                "Percentage of repetition frames "
+                "with available alignment measurements.",
+            ),
+        ])
+
+        return self._proxy_result(
+            result,
+            "Barbell load, camera perspective and "
+            "combined centre of mass are unknown. "
+            "Projected offset alone cannot establish "
+            "whether balance is appropriate.",
+        )
+
+    def _assess_back_angle(self, evidence, result):
+
+        measurements = evidence["measurements"]
+
+        minimum = measurements.get(
+            "biomechanics.min_back_angle"
+        )
+
+        bottom = measurements.get(
+            "biomechanics.bottom_metrics.back_angle"
+        )
+
+        ascent_min = measurements.get(
+            "temporal.torso.minimum"
+        )
+
+        ascent_max = measurements.get(
+            "temporal.torso.maximum"
+        )
+
+        ascent_std = measurements.get(
+            "temporal.torso.std"
+        )
+
+        early_change = measurements.get(
+            "temporal.torso.early_ascent_change_deg"
+        )
+
+        coverage = measurements.get(
+            "temporal.torso.coverage"
+        )
+
+        if not all(
+            self._valid_number(value)
+            for value in [
+                minimum,
+                bottom,
+                ascent_min,
+                ascent_max,
+                ascent_std,
+                early_change,
+            ]
+        ):
+
+            return self._insufficient(
+                result,
+                "Invalid torso angle measurements.",
+            )
+
+        if not (
+            0 <= minimum <= bottom <= 90
+            and 0 <= ascent_min <= ascent_max <= 90
+            and 0 <= ascent_std <= 45
+            and -90 <= early_change <= 90
+        ):
+
+            return self._insufficient(
+                result,
+                "Torso measurements outside expected ranges.",
+            )
+
+        if not self._valid_coverage(coverage):
+
+            return self._insufficient(
+                result,
+                "Invalid torso measurement coverage.",
+            )
+
+        if early_change > 0:
+
+            interpretation = (
+                "The estimated torso becomes more upright "
+                "between the bottom and early ascent frames."
+            )
+
+        elif early_change < 0:
+
+            interpretation = (
+                "The estimated torso becomes more horizontal "
+                "between the bottom and early ascent frames."
+            )
+
+        else:
+
+            interpretation = (
+                "No estimated torso angle change between "
+                "the bottom and early ascent frames."
+            )
+
+        result["observations"].extend([
+
+            self._observation(
+                "minimum_back_angle",
+                minimum,
+                "degrees",
+                "Minimum smoothed torso angle "
+                "during the repetition.",
+            ),
+
+            self._observation(
+                "bottom_back_angle",
+                bottom,
+                "degrees",
+                "Smoothed torso angle at squat bottom.",
+            ),
+
+            self._observation(
+                "minimum_ascent_angle",
+                ascent_min,
+                "degrees",
+                "Minimum raw estimated torso angle "
+                "during ascent.",
+            ),
+
+            self._observation(
+                "maximum_ascent_angle",
+                ascent_max,
+                "degrees",
+                "Maximum raw estimated torso angle "
+                "during ascent.",
+            ),
+
+            self._observation(
+                "ascent_angle_range",
+                ascent_max - ascent_min,
+                "degrees",
+                "Range of estimated torso inclination "
+                "during ascent.",
+            ),
+
+            self._observation(
+                "ascent_angle_std",
+                ascent_std,
+                "degrees",
+                "Overall variation in torso angle during "
+                "ascent, not a direct instability measure.",
+            ),
+
+            self._observation(
+                "early_ascent_angle_change",
+                early_change,
+                "degrees",
+                interpretation,
+            ),
+
+            self._observation(
+                "torso_measurement_coverage",
+                coverage * 100,
+                "%",
+                "Percentage of ascent frames with "
+                "available torso angle measurements.",
+            ),
+        ])
+
+        return self._proxy_result(
+            result,
+            "Torso inclination depends on body proportions, "
+            "bar placement and movement phase. Temporal "
+            "angle variation does not independently establish "
+            "incorrect technique.",
+        )
+
+    def _assess_foot_contact(self, evidence, result):
+
+        measurements = evidence["measurements"]
+
+        baseline = measurements.get(
+            "temporal.foot.baseline_relative_heel_px"
+        )
+
+        peak = measurements.get(
+            "temporal.foot.peak_relative_heel_change_px"
+        )
+
+        peak_frame = measurements.get(
+            "temporal.foot.peak_frame"
+        )
+
+        peak_time = measurements.get(
+            "temporal.foot.peak_time"
+        )
+
+        coverage = measurements.get(
+            "temporal.foot.heel_coverage"
+        )
+
+        min_angle = measurements.get(
+            "temporal.foot.inclination_deg.minimum"
+        )
+
+        max_angle = measurements.get(
+            "temporal.foot.inclination_deg.maximum"
+        )
+
+        if not all(
+            self._valid_number(value)
+            for value in [
+                baseline,
+                peak,
+                peak_time,
+                min_angle,
+                max_angle,
+            ]
+        ):
+
+            return self._insufficient(
+                result,
+                "Invalid relative heel elevation measurements.",
+            )
+
+        if not self._valid_coverage(coverage):
+
+            return self._insufficient(
+                result,
+                "Invalid heel landmark coverage.",
+            )
+
+        if not -90 <= min_angle <= max_angle <= 90:
+
+            return self._insufficient(
+                result,
+                "Invalid projected foot inclination.",
+            )
+
+        if not (
+            type(peak_frame) is int
+            and evidence["timing"]["start_frame"]
+            <= peak_frame
+            <= evidence["timing"]["end_frame"]
+            and evidence["timing"]["start_time"]
+            <= peak_time
+            <= evidence["timing"]["end_time"]
+        ):
+
+            return self._insufficient(
+                result,
+                "Peak heel elevation falls outside the repetition.",
+            )
+
+        result["observations"].extend([
+
+            self._observation(
+                "baseline_relative_heel_elevation",
+                baseline,
+                "px",
+                "Median relative heel elevation near the "
+                "start of the repetition.",
+            ),
+
+            self._observation(
+                "peak_relative_heel_change",
+                peak,
+                "px",
+                "Maximum change in relative heel elevation "
+                "compared with the initial baseline.",
+            ),
+
+            self._observation(
+                "minimum_foot_inclination",
+                min_angle,
+                "degrees",
+                "Minimum projected heel-to-toe inclination.",
+            ),
+
+            self._observation(
+                "maximum_foot_inclination",
+                max_angle,
+                "degrees",
+                "Maximum projected heel-to-toe inclination.",
+            ),
+
+            self._observation(
+                "heel_landmark_coverage",
+                coverage * 100,
+                "%",
+                "Percentage of repetition frames with "
+                "usable heel and toe landmarks.",
+            ),
+        ])
+
+        result["evidence_location"] = {
+            "frame_id": peak_frame,
+            "timestamp": peak_time,
+        }
+
+        return self._proxy_result(
+            result,
+            "Relative heel elevation indicates changes "
+            "in estimated foot geometry but does not "
+            "directly establish loss of floor contact.",
+        )

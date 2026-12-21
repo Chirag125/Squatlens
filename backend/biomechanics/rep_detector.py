@@ -1,228 +1,376 @@
-from enum import Enum
+
+import numpy as np
+
+from scipy.signal import find_peaks
+
+from biomechanics.motion_signals import (
+    build_motion_signals,
+)
+
+from biomechanics.rep_detector_v1 import (
+    summarize_rep,
+)
 
 from config import (
-    STANDING_ANGLE,
-    DESCENT_ANGLE,
-    MIN_REP_EXCURSION,
-    BOTTOM_REVERSAL,
     MIN_REP_DURATION,
-    MAX_REP_DURATION
+    MAX_REP_DURATION,
 )
 
 
-class RepState(Enum):
+# Engineering parameters, not squat standards.
 
-    SEEK_STANDING = "seeking_standing"
-    STANDING = "standing"
-    DESCENDING = "descending"
-    ASCENDING = "ascending"
+MIN_PROMINENCE = 0.25
+
+MIN_PEAK_DISTANCE_SECONDS = 0.6
+
+MIN_PHASE_SECONDS = 0.2
+
+BOUNDARY_FRACTION = 0.12
+
+MIN_MOTION_COVERAGE = 0.85
+
+MIN_RETURN_FRACTION = 0.75
+
+MIN_SUPPORTING_KNEE_EXCURSION = 15.0
 
 
-def get_angle(record):
+def valid_segments(signal):
 
-    return record["smoothed_metrics"].get(
-        "knee_angle"
+    valid = np.isfinite(signal)
+
+    boundaries = np.diff(
+        np.concatenate(([False], valid, [False]))
+        .astype(int)
     )
 
+    starts = np.where(boundaries == 1)[0]
+    ends = np.where(boundaries == -1)[0]
 
-def summarize_rep(records, start, bottom, end, rep_id):
+    return zip(starts, ends)
 
-    segment = records[start:end + 1]
 
-    start_record = records[start]
-    bottom_record = records[bottom]
-    end_record = records[end]
+def get_knee_evidence(records, start, end):
 
-    def minimum(metric, source):
+    values = [
+        record.get("smoothed_metrics", {}).get(
+            "knee_angle"
+        )
+        for record in records[start:end + 1]
+    ]
 
-        values = [
-            record[source].get(metric)
-            for record in segment
-        ]
+    valid = [
+        value for value in values
+        if value is not None
+        and np.isfinite(value)
+    ]
 
-        valid = [
-            value for value in values
-            if value is not None
-        ]
-
-        return min(valid) if valid else None
-
-    start_time = start_record["timestamp_ms"] / 1000
-    bottom_time = bottom_record["timestamp_ms"] / 1000
-    end_time = end_record["timestamp_ms"] / 1000
+    if not valid:
+        return {
+            "coverage": 0.0,
+            "excursion_deg": None,
+        }
 
     return {
-        "rep_id": rep_id,
-
-        "start_frame": start_record["frame_id"],
-        "bottom_frame": bottom_record["frame_id"],
-        "end_frame": end_record["frame_id"],
-
-        "start_time": start_time,
-        "bottom_time": bottom_time,
-        "end_time": end_time,
-
-        "duration": end_time - start_time,
-
-        "descent_duration": bottom_time - start_time,
-        "ascent_duration": end_time - bottom_time,
-
-        "min_knee_angle": minimum(
-            "knee_angle", "smoothed_metrics"
+        "coverage": len(valid) / len(values),
+        "excursion_deg": float(
+            max(valid) - min(valid)
         ),
-
-        "min_hip_angle": minimum(
-            "hip_angle", "smoothed_metrics"
-        ),
-
-        "min_back_angle": minimum(
-            "back_angle", "smoothed_metrics"
-        ),
-
-        "raw_min_knee_angle": minimum(
-            "knee_angle", "metrics"
-        ),
-
-        "raw_min_hip_angle": minimum(
-            "hip_angle", "metrics"
-        ),
-
-        "raw_min_back_angle": minimum(
-            "back_angle", "metrics"
-        ),
-
-        "bottom_metrics": bottom_record[
-            "smoothed_metrics"
-        ].copy(),
-
-        "raw_bottom_metrics": bottom_record[
-            "metrics"
-        ].copy()
     }
 
 
-def detect_repetitions(records):
+def find_boundaries(
+    signal,
+    peak,
+    left_limit,
+    right_limit,
+):
 
-    state = RepState.SEEK_STANDING
+    left = signal[left_limit:peak + 1]
+
+    right = signal[peak:right_limit + 1]
+
+    left_min = left_limit + int(np.argmin(left))
+
+    right_min = peak + int(np.argmin(right))
+
+    descent = signal[peak] - signal[left_min]
+
+    ascent = signal[peak] - signal[right_min]
+
+    start_threshold = (
+        signal[left_min]
+        + BOUNDARY_FRACTION * descent
+    )
+
+    end_threshold = (
+        signal[left_min]
+        + BOUNDARY_FRACTION * descent
+    )
+
+    start = left_min
+
+    for index in range(peak - 1, left_min - 1, -1):
+
+        if signal[index] <= start_threshold:
+            start = index
+            break
+
+    end = right_min
+
+    for index in range(peak + 1, right_min + 1):
+
+        if signal[index] <= end_threshold:
+            end = index
+            break
+
+    return start, end, descent, ascent
+
+
+def evaluate_candidate(
+    records,
+    motion,
+    start,
+    bottom,
+    end,
+    descent,
+    ascent,
+):
+
+    duration = (
+        records[end]["timestamp_ms"]
+        - records[start]["timestamp_ms"]
+    ) / 1000
+
+    descent_duration = (
+        records[bottom]["timestamp_ms"]
+        - records[start]["timestamp_ms"]
+    ) / 1000
+
+    ascent_duration = (
+        records[end]["timestamp_ms"]
+        - records[bottom]["timestamp_ms"]
+    ) / 1000
+
+    if not MIN_REP_DURATION <= duration <= MAX_REP_DURATION:
+        return None
+
+    if min(
+        descent_duration,
+        ascent_duration,
+    ) < MIN_PHASE_SECONDS:
+        return None
+
+    if descent < MIN_PROMINENCE:
+        return None
+
+    if ascent < MIN_PROMINENCE:
+        return None
+
+    coverage = float(
+        np.mean(motion["observed"][start:end + 1])
+    )
+
+    if coverage < MIN_MOTION_COVERAGE:
+        return None
+
+    hip = motion["hip_y"]
+    shoulder = motion["shoulder_y"]
+    scale = motion["torso_scale_px"]
+
+    hip_descent = (
+        hip[bottom] - hip[start]
+    ) / scale
+
+    shoulder_descent = (
+        shoulder[bottom] - shoulder[start]
+    ) / scale
+
+    hip_ascent = (
+        hip[bottom] - hip[end]
+    ) / scale
+
+    shoulder_ascent = (
+        shoulder[bottom] - shoulder[end]
+    ) / scale
+
+    # Both landmarks must support the overall
+    # direction of the movement.
+
+    if min(
+        hip_descent,
+        shoulder_descent,
+        hip_ascent,
+        shoulder_ascent,
+    ) <= 0:
+        return None
+
+    knee = get_knee_evidence(
+        records, start, end
+    )
+
+    warnings = []
+
+    return_fraction = ascent / descent
+
+    if return_fraction < MIN_RETURN_FRACTION:
+
+        warnings.append(
+            "Return toward the initial standing "
+            "baseline could not be verified."
+        )
+
+    if knee["coverage"] < 0.8:
+
+        warnings.append(
+            "Knee-angle evidence is incomplete."
+        )
+
+    if (
+        knee["excursion_deg"] is None
+        or knee["excursion_deg"]
+        < MIN_SUPPORTING_KNEE_EXCURSION
+    ):
+
+        warnings.append(
+            "Knee flexion does not sufficiently "
+            "corroborate the movement cycle."
+        )
+
+    return {
+        "method": "multi_signal_peak_v2",
+
+        "quality": (
+            "uncertain" if warnings else "supported"
+        ),
+
+        "completion": (
+            "unverified"
+            if return_fraction < MIN_RETURN_FRACTION
+            else "supported"
+        ),
+
+        "motion_side": motion["side"],
+
+        "motion_coverage": coverage,
+
+        "torso_scale_px": scale,
+
+        "normalized_descent": float(descent),
+
+        "normalized_ascent": float(ascent),
+
+        "return_fraction": float(return_fraction),
+
+        "hip_descent": float(hip_descent),
+
+        "shoulder_descent": float(shoulder_descent),
+
+        "hip_ascent": float(hip_ascent),
+
+        "shoulder_ascent": float(shoulder_ascent),
+
+        "knee_evidence": knee,
+
+        "warnings": warnings,
+    }
+
+
+def detect_repetitions(records, side=None):
+
+    if len(records) < 3:
+        return []
+
+    try:
+
+        motion = build_motion_signals(
+            records, side=side
+        )
+
+    except ValueError:
+
+        return []
+
+    signal = motion["displacement"]
+
+    fps = motion["fps"]
 
     repetitions = []
 
-    start_index = None
-    bottom_index = None
-    last_standing_index = None
+    min_distance = max(
+        1,
+        round(
+            MIN_PEAK_DISTANCE_SECONDS * fps
+        ),
+    )
 
-    for index, record in enumerate(records):
+    for segment_start, segment_end in valid_segments(
+        signal
+    ):
 
-        angle = get_angle(record)
+        segment = signal[segment_start:segment_end]
 
-        # Missing evidence invalidates an active cycle.
-        # Never assume movement across an occlusion.
-
-        if angle is None:
-
-            state = RepState.SEEK_STANDING
-
-            start_index = None
-            bottom_index = None
-            last_standing_index = None
-
+        if len(segment) < 3:
             continue
 
-        if state == RepState.SEEK_STANDING:
-
-            if angle >= STANDING_ANGLE:
-
-                state = RepState.STANDING
-                last_standing_index = index
-
-            continue
-
-        if state == RepState.STANDING:
-
-            if angle >= STANDING_ANGLE:
-
-                last_standing_index = index
-
-            elif angle <= DESCENT_ANGLE:
-
-                start_index = last_standing_index
-                bottom_index = index
-
-                state = RepState.DESCENDING
-
-            continue
-
-        # Timeout for an active repetition.
-
-        elapsed = (
-            record["timestamp_ms"]
-            - records[start_index]["timestamp_ms"]
-        ) / 1000
-
-        if elapsed > MAX_REP_DURATION:
-
-            state = RepState.SEEK_STANDING
-
-            start_index = None
-            bottom_index = None
-            last_standing_index = None
-
-            if angle >= STANDING_ANGLE:
-
-                state = RepState.STANDING
-                last_standing_index = index
-
-            continue
-
-        # Track the lowest observed angle.
-        # This also handles a second dip near the bottom.
-
-        if angle < get_angle(records[bottom_index]):
-
-            bottom_index = index
-            state = RepState.DESCENDING
-
-        bottom_angle = get_angle(
-            records[bottom_index]
+        peaks, _ = find_peaks(
+            segment,
+            prominence=MIN_PROMINENCE,
+            distance=min_distance,
         )
 
-        if state == RepState.DESCENDING:
+        peaks = peaks + segment_start
 
-            if angle - bottom_angle >= BOTTOM_REVERSAL:
+        for position, bottom in enumerate(peaks):
 
-                state = RepState.ASCENDING
+            bottom = int(bottom)
 
-        if angle >= STANDING_ANGLE:
-
-            start_angle = get_angle(
-                records[start_index]
+            left_limit = (
+                segment_start
+                if position == 0
+                else int(peaks[position - 1])
             )
 
-            excursion = start_angle - bottom_angle
-
-            valid_rep = (
-                state == RepState.ASCENDING
-                and excursion >= MIN_REP_EXCURSION
-                and MIN_REP_DURATION <= elapsed
-                <= MAX_REP_DURATION
+            right_limit = (
+                segment_end - 1
+                if position == len(peaks) - 1
+                else int(peaks[position + 1])
             )
 
-            if valid_rep:
-
-                repetitions.append(
-                    summarize_rep(
-                        records,
-                        start_index,
-                        bottom_index,
-                        index,
-                        len(repetitions) + 1
-                    )
+            start, end, descent, ascent = (
+                find_boundaries(
+                    signal,
+                    bottom,
+                    left_limit,
+                    right_limit,
                 )
+            )
 
-            state = RepState.STANDING
+            if not start < bottom < end:
+                continue
 
-            last_standing_index = index
-            start_index = None
-            bottom_index = None
+            quality = evaluate_candidate(
+                records,
+                motion,
+                start,
+                bottom,
+                end,
+                descent,
+                ascent,
+            )
+
+            if quality is None:
+                continue
+
+            repetition = summarize_rep(
+                records,
+                start,
+                bottom,
+                end,
+                len(repetitions) + 1,
+            )
+
+            repetition["segmentation"] = quality
+
+            repetitions.append(repetition)
 
     return repetitions

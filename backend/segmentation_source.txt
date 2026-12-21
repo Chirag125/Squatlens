@@ -1,0 +1,764 @@
+﻿
+========== biomechanics\smoothing.py ==========
+import numpy as np
+
+from scipy.ndimage import median_filter
+from scipy.signal import savgol_filter
+
+from config import (
+    MEDIAN_WINDOW_SECONDS,
+    SAVGOL_WINDOW_SECONDS,
+    SAVGOL_POLYORDER
+)
+
+
+def get_window_size(seconds, fps, length):
+
+    window = max(1, round(seconds * fps))
+
+    if window % 2 == 0:
+        window += 1
+
+    max_window = (
+        length if length % 2 == 1
+        else length - 1
+    )
+
+    return max(1, min(window, max_window))
+
+
+def smooth_signal(values, fps):
+
+    if fps <= 0:
+        raise ValueError("FPS must be positive")
+
+    raw = np.asarray(values, dtype=float)
+
+    smoothed = raw.copy()
+
+    valid = np.isfinite(raw)
+
+    # Find contiguous valid segments.
+    # Do not smooth across missing measurements.
+
+    boundaries = np.diff(
+        np.concatenate(([False], valid, [False]))
+        .astype(int)
+    )
+
+    starts = np.where(boundaries == 1)[0]
+    ends = np.where(boundaries == -1)[0]
+
+    for start, end in zip(starts, ends):
+
+        segment = raw[start:end]
+
+        median_window = get_window_size(
+            MEDIAN_WINDOW_SECONDS,
+            fps,
+            len(segment)
+        )
+
+        savgol_window = get_window_size(
+            SAVGOL_WINDOW_SECONDS,
+            fps,
+            len(segment)
+        )
+
+        filtered = median_filter(
+            segment,
+            size=median_window,
+            mode="nearest"
+        )
+
+        if savgol_window > SAVGOL_POLYORDER:
+
+            filtered = savgol_filter(
+                filtered,
+                window_length=savgol_window,
+                polyorder=SAVGOL_POLYORDER,
+                mode="interp"
+            )
+
+        smoothed[start:end] = filtered
+
+    return [
+        float(value) if np.isfinite(value)
+        else None
+        for value in smoothed
+    ]
+
+
+def smooth_frame_metrics(records, fps):
+
+    metric_names = [
+        "knee_angle",
+        "hip_angle",
+        "back_angle",
+        "depth_proxy_px",
+        "midfoot_x"
+    ]
+
+    for record in records:
+        record["smoothed_metrics"] = {}
+
+    for metric in metric_names:
+
+        values = [
+            record["metrics"].get(metric)
+            for record in records
+        ]
+
+        smoothed = smooth_signal(values, fps)
+
+        for record, value in zip(records, smoothed):
+
+            if value is not None and metric.endswith("_angle"):
+                value = float(np.clip(value, 0, 180))
+
+            record["smoothed_metrics"][metric] = value
+
+    return records
+
+========== biomechanics\rep_detector.py ==========
+from enum import Enum
+
+from config import (
+    STANDING_ANGLE,
+    DESCENT_ANGLE,
+    MIN_REP_EXCURSION,
+    BOTTOM_REVERSAL,
+    MIN_REP_DURATION,
+    MAX_REP_DURATION
+)
+
+
+class RepState(Enum):
+
+    SEEK_STANDING = "seeking_standing"
+    STANDING = "standing"
+    DESCENDING = "descending"
+    ASCENDING = "ascending"
+
+
+def get_angle(record):
+
+    return record["smoothed_metrics"].get(
+        "knee_angle"
+    )
+
+
+def summarize_rep(records, start, bottom, end, rep_id):
+
+    segment = records[start:end + 1]
+
+    start_record = records[start]
+    bottom_record = records[bottom]
+    end_record = records[end]
+
+    def minimum(metric, source):
+
+        values = [
+            record[source].get(metric)
+            for record in segment
+        ]
+
+        valid = [
+            value for value in values
+            if value is not None
+        ]
+
+        return min(valid) if valid else None
+
+    start_time = start_record["timestamp_ms"] / 1000
+    bottom_time = bottom_record["timestamp_ms"] / 1000
+    end_time = end_record["timestamp_ms"] / 1000
+
+    return {
+        "rep_id": rep_id,
+
+        "start_frame": start_record["frame_id"],
+        "bottom_frame": bottom_record["frame_id"],
+        "end_frame": end_record["frame_id"],
+
+        "start_time": start_time,
+        "bottom_time": bottom_time,
+        "end_time": end_time,
+
+        "duration": end_time - start_time,
+
+        "descent_duration": bottom_time - start_time,
+        "ascent_duration": end_time - bottom_time,
+
+        "min_knee_angle": minimum(
+            "knee_angle", "smoothed_metrics"
+        ),
+
+        "min_hip_angle": minimum(
+            "hip_angle", "smoothed_metrics"
+        ),
+
+        "min_back_angle": minimum(
+            "back_angle", "smoothed_metrics"
+        ),
+
+        "raw_min_knee_angle": minimum(
+            "knee_angle", "metrics"
+        ),
+
+        "raw_min_hip_angle": minimum(
+            "hip_angle", "metrics"
+        ),
+
+        "raw_min_back_angle": minimum(
+            "back_angle", "metrics"
+        ),
+
+        "bottom_metrics": bottom_record[
+            "smoothed_metrics"
+        ].copy(),
+
+        "raw_bottom_metrics": bottom_record[
+            "metrics"
+        ].copy()
+    }
+
+
+def detect_repetitions(records):
+
+    state = RepState.SEEK_STANDING
+
+    repetitions = []
+
+    start_index = None
+    bottom_index = None
+    last_standing_index = None
+
+    for index, record in enumerate(records):
+
+        angle = get_angle(record)
+
+        # Missing evidence invalidates an active cycle.
+        # Never assume movement across an occlusion.
+
+        if angle is None:
+
+            state = RepState.SEEK_STANDING
+
+            start_index = None
+            bottom_index = None
+            last_standing_index = None
+
+            continue
+
+        if state == RepState.SEEK_STANDING:
+
+            if angle >= STANDING_ANGLE:
+
+                state = RepState.STANDING
+                last_standing_index = index
+
+            continue
+
+        if state == RepState.STANDING:
+
+            if angle >= STANDING_ANGLE:
+
+                last_standing_index = index
+
+            elif angle <= DESCENT_ANGLE:
+
+                start_index = last_standing_index
+                bottom_index = index
+
+                state = RepState.DESCENDING
+
+            continue
+
+        # Timeout for an active repetition.
+
+        elapsed = (
+            record["timestamp_ms"]
+            - records[start_index]["timestamp_ms"]
+        ) / 1000
+
+        if elapsed > MAX_REP_DURATION:
+
+            state = RepState.SEEK_STANDING
+
+            start_index = None
+            bottom_index = None
+            last_standing_index = None
+
+            if angle >= STANDING_ANGLE:
+
+                state = RepState.STANDING
+                last_standing_index = index
+
+            continue
+
+        # Track the lowest observed angle.
+        # This also handles a second dip near the bottom.
+
+        if angle < get_angle(records[bottom_index]):
+
+            bottom_index = index
+            state = RepState.DESCENDING
+
+        bottom_angle = get_angle(
+            records[bottom_index]
+        )
+
+        if state == RepState.DESCENDING:
+
+            if angle - bottom_angle >= BOTTOM_REVERSAL:
+
+                state = RepState.ASCENDING
+
+        if angle >= STANDING_ANGLE:
+
+            start_angle = get_angle(
+                records[start_index]
+            )
+
+            excursion = start_angle - bottom_angle
+
+            valid_rep = (
+                state == RepState.ASCENDING
+                and excursion >= MIN_REP_EXCURSION
+                and MIN_REP_DURATION <= elapsed
+                <= MAX_REP_DURATION
+            )
+
+            if valid_rep:
+
+                repetitions.append(
+                    summarize_rep(
+                        records,
+                        start_index,
+                        bottom_index,
+                        index,
+                        len(repetitions) + 1
+                    )
+                )
+
+            state = RepState.STANDING
+
+            last_standing_index = index
+            start_index = None
+            bottom_index = None
+
+    return repetitions
+
+========== services\rep_service.py ==========
+
+import math
+
+from copy import deepcopy
+from pathlib import Path
+
+from biomechanics.smoothing import (
+    smooth_frame_metrics,
+)
+
+from biomechanics.rep_detector import (
+    detect_repetitions,
+)
+
+from services.storage import JobStorage
+
+
+def process_repetitions(
+    pose_data,
+    output_dir,
+):
+
+    output_dir = Path(output_dir)
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    # Preserve original pose evidence
+
+    data = deepcopy(pose_data)
+
+    records = data["frames"]
+    metadata = data["metadata"]
+
+    fps = metadata["fps"]
+
+    if not records:
+
+        raise ValueError(
+            "No frame records found"
+        )
+
+    if not math.isfinite(fps) or fps <= 0:
+
+        raise ValueError(
+            "Invalid video FPS"
+        )
+
+    # Preserve reported and decoded frame counts
+
+    metadata["reported_frame_count"] = (
+        metadata.get(
+            "reported_frame_count",
+            metadata["frame_count"],
+        )
+    )
+
+    metadata["decoded_frame_count"] = len(
+        records
+    )
+
+    metadata["decoded_duration"] = (
+        len(records) / fps
+    )
+
+    # Temporal smoothing
+
+    records = smooth_frame_metrics(
+        records,
+        fps,
+    )
+
+    # Repetition detection
+
+    repetitions = detect_repetitions(
+        records
+    )
+
+    result = {
+        "metadata": metadata,
+
+        "selected_side": data[
+            "selected_side"
+        ],
+
+        "side_quality_scores": data[
+            "side_quality_scores"
+        ],
+
+        "rep_count": len(repetitions),
+
+        "repetitions": repetitions,
+
+        "frames": records,
+    }
+
+    JobStorage.write_json(
+        output_dir / "rep_analysis.json",
+        result,
+    )
+
+    return result
+
+
+========== config.py ==========
+
+import os
+
+from pathlib import Path
+from dotenv import load_dotenv
+
+
+
+# ==========================================
+# TEMPORAL SMOOTHING CONFIGURATION
+# ==========================================
+
+MEDIAN_WINDOW_SECONDS = 5 / 30
+
+SAVGOL_WINDOW_SECONDS = 11 / 30
+
+SAVGOL_POLYORDER = 2
+
+
+# ==========================================
+# REPETITION DETECTION CONFIGURATION
+# ==========================================
+
+STANDING_ANGLE = 160.0
+
+DESCENT_ANGLE = 150.0
+
+MIN_REP_EXCURSION = 30.0
+
+BOTTOM_REVERSAL = 15.0
+
+MIN_REP_DURATION = 0.6
+
+MAX_REP_DURATION = 30.0
+
+
+# ==================================================
+# PROJECT PATHS
+# ==================================================
+
+BACKEND_DIR = Path(__file__).resolve().parent
+
+PROJECT_ROOT = BACKEND_DIR.parent
+
+ROOT_DIR = PROJECT_ROOT
+BASE_DIR = PROJECT_ROOT
+
+load_dotenv(BACKEND_DIR / ".env")
+
+
+# ==================================================
+# APPLICATION CONFIGURATION
+# ==================================================
+
+APP_NAME = "SquatLens AI"
+APP_VERSION = "1.0.0"
+
+API_HOST = "127.0.0.1"
+API_PORT = 8000
+
+CORS_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+
+# ==================================================
+# STORAGE CONFIGURATION
+# ==================================================
+
+DATA_DIR = PROJECT_ROOT / "data"
+
+MODELS_DIR = PROJECT_ROOT / "models"
+
+OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+
+JOBS_DIR = OUTPUTS_DIR / "jobs"
+
+DOCUMENTS_DIR = DATA_DIR / "documents"
+
+SKILLS_DIR = BACKEND_DIR / "skills"
+
+KEYFRAMES_DIR = OUTPUTS_DIR / "keyframes"
+
+CONTEXTS_DIR = OUTPUTS_DIR / "contexts"
+
+ASSESSMENTS_DIR = OUTPUTS_DIR / "assessments"
+
+RETRIEVAL_INDEX_DIR = OUTPUTS_DIR / "retrieval"
+
+
+# Backward-compatible directory names
+
+OUTPUT_DIR = OUTPUTS_DIR
+
+MODEL_DIR = MODELS_DIR
+
+SAMPLE_VIDEO_PATH = DATA_DIR / "squat.mp4"
+
+VIDEO_PATH = SAMPLE_VIDEO_PATH
+
+
+# ==================================================
+# MODEL CONFIGURATION
+# ==================================================
+
+POSE_MODEL_PATH = (
+    MODELS_DIR / "pose_landmarker_full.task"
+)
+
+# Backward-compatible model path
+
+MODEL_PATH = POSE_MODEL_PATH
+
+POSE_LANDMARKER_MODEL_PATH = POSE_MODEL_PATH
+
+NUM_POSES = 1
+
+MIN_POSE_DETECTION_CONFIDENCE = 0.5
+
+MIN_POSE_PRESENCE_CONFIDENCE = 0.5
+
+MIN_TRACKING_CONFIDENCE = 0.5
+
+
+# ==================================================
+# LANDMARK QUALITY CONFIGURATION
+# ==================================================
+
+MIN_VISIBILITY = 0.6
+MIN_PRESENCE = 0.6
+
+VISIBILITY_THRESHOLD = MIN_VISIBILITY
+PRESENCE_THRESHOLD = MIN_PRESENCE
+
+LANDMARK_VISIBILITY_THRESHOLD = MIN_VISIBILITY
+LANDMARK_PRESENCE_THRESHOLD = MIN_PRESENCE
+
+# Backward compatibility with quality_validator.py
+
+MIN_LANDMARK_VISIBILITY = MIN_VISIBILITY
+MIN_LANDMARK_PRESENCE = MIN_PRESENCE
+
+# ==================================================
+# VIDEO CONFIGURATION
+# ==================================================
+
+SUPPORTED_VIDEO_EXTENSIONS = {
+    ".mp4",
+    ".mov",
+    ".avi",
+    ".webm",
+}
+
+MAX_VIDEO_SIZE_MB = int(
+    os.getenv("MAX_VIDEO_SIZE_MB", "100")
+)
+
+MAX_VIDEO_SIZE_BYTES = (
+    MAX_VIDEO_SIZE_MB * 1024 * 1024
+)
+
+MAX_VIDEO_DURATION_SECONDS = float(
+    os.getenv("MAX_VIDEO_DURATION_SECONDS", "60")
+)
+
+# Backward-compatible duration names
+
+MAX_VIDEO_DURATION = MAX_VIDEO_DURATION_SECONDS
+
+MAX_DURATION_SECONDS = MAX_VIDEO_DURATION_SECONDS
+
+
+# ==================================================
+# BARBELL TRACKING CONFIGURATION
+# ==================================================
+
+DEFAULT_TRACKING_MODE = "hybrid"
+
+TRACKING_DETECTION_INTERVAL = 10
+
+
+# ==================================================
+# DOCUMENT AND SKILL CONFIGURATION
+# ==================================================
+
+DOCUMENT_PATH = (
+    DOCUMENTS_DIR
+    / "AI_Engineer_Hiring_Assignment.pdf"
+)
+
+SKILL_PATH = (
+    SKILLS_DIR / "squat_standards.yaml"
+)
+
+REFERENCE_PAGE_OFFSET = 3
+
+
+# ==================================================
+# RETRIEVAL CONFIGURATION
+# ==================================================
+
+EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
+
+EMBEDDING_DEVICE = "cpu"
+
+CHUNK_SIZE = 350
+
+CHUNK_OVERLAP = 50
+
+DEFAULT_RETRIEVAL_MODE = "hybrid"
+
+DEFAULT_RETRIEVAL_TOP_K = 3
+
+
+# ==================================================
+# LLM CONFIGURATION
+# ==================================================
+
+LLM_PROVIDER = os.getenv(
+    "LLM_PROVIDER", "ollama"
+)
+
+OLLAMA_HOST = os.getenv(
+    "OLLAMA_HOST",
+    "http://localhost:11434",
+)
+
+OLLAMA_MODEL = os.getenv(
+    "OLLAMA_MODEL",
+    "qwen3-vl:2b",
+)
+
+OLLAMA_NUM_CTX = int(
+    os.getenv("OLLAMA_NUM_CTX", "8192")
+)
+
+OLLAMA_NUM_PREDICT = int(
+    os.getenv("OLLAMA_NUM_PREDICT", "4096")
+)
+
+OLLAMA_TEMPERATURE = float(
+    os.getenv("OLLAMA_TEMPERATURE", "0")
+)
+
+OLLAMA_TIMEOUT = float(
+    os.getenv("OLLAMA_TIMEOUT", "600")
+)
+
+
+# ==================================================
+# SELECTIVE VISUAL INFERENCE
+# ==================================================
+
+VISUAL_ENABLED = (
+    os.getenv("VISUAL_ENABLED", "true")
+    .lower()
+    in {"true", "1", "yes"}
+)
+
+VISUAL_NUM_CTX = int(
+    os.getenv("VISUAL_NUM_CTX", "4096")
+)
+
+VISUAL_NUM_PREDICT = int(
+    os.getenv("VISUAL_NUM_PREDICT", "2048")
+)
+
+
+# ==================================================
+# JOB PROCESSING CONFIGURATION
+# ==================================================
+
+MAX_CONCURRENT_JOBS = 1
+
+
+# ==================================================
+# DIRECTORY INITIALIZATION
+# ==================================================
+
+def initialize_directories():
+
+    directories = [
+        DATA_DIR,
+        MODELS_DIR,
+        OUTPUTS_DIR,
+        JOBS_DIR,
+        DOCUMENTS_DIR,
+        KEYFRAMES_DIR,
+        CONTEXTS_DIR,
+        ASSESSMENTS_DIR,
+        RETRIEVAL_INDEX_DIR,
+    ]
+
+    for directory in directories:
+
+        directory.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+
+initialize_directories()
+

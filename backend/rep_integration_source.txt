@@ -1,0 +1,631 @@
+
+========== scripts/test_reps.py ==========
+
+import json
+import matplotlib.pyplot as plt
+
+from config import OUTPUT_DIR
+
+from biomechanics.smoothing import (
+    smooth_frame_metrics
+)
+
+from biomechanics.rep_detector import (
+    detect_repetitions
+)
+
+
+INPUT_PATH = OUTPUT_DIR / "pose_data.json"
+OUTPUT_PATH = OUTPUT_DIR / "rep_analysis.json"
+
+
+def plot_smoothed_angles(records):
+
+    timestamps = [
+        record["timestamp_ms"] / 1000
+        for record in records
+    ]
+
+    metrics = [
+        "knee_angle",
+        "hip_angle",
+        "back_angle"
+    ]
+
+    fig, axes = plt.subplots(
+        3, 1,
+        figsize=(14, 10),
+        sharex=True
+    )
+
+    for ax, metric in zip(axes, metrics):
+
+        raw_values = [
+            record["metrics"].get(metric)
+            for record in records
+        ]
+
+        smoothed_values = [
+            record["smoothed_metrics"].get(metric)
+            for record in records
+        ]
+
+        ax.plot(
+            timestamps,
+            raw_values,
+            label="Raw",
+            alpha=0.45,
+            color="gray"
+        )
+
+        ax.plot(
+            timestamps,
+            smoothed_values,
+            label="Smoothed",
+            color="blue",
+            linewidth=2
+        )
+
+        ax.set_title(
+            metric.replace("_", " ").title()
+        )
+
+        ax.set_ylabel("Angle (degrees)")
+        ax.grid(alpha=0.3)
+        ax.legend()
+
+    axes[-1].set_xlabel("Time (seconds)")
+
+    plt.tight_layout()
+
+    plt.savefig(
+        OUTPUT_DIR / "smoothed_angles.png",
+        dpi=150
+    )
+
+    plt.close()
+
+
+def plot_repetitions(records, repetitions):
+
+    timestamps = [
+        record["timestamp_ms"] / 1000
+        for record in records
+    ]
+
+    knee_angles = [
+        record["smoothed_metrics"]["knee_angle"]
+        for record in records
+    ]
+
+    plt.figure(figsize=(14, 6))
+
+    plt.plot(
+        timestamps,
+        knee_angles,
+        label="Smoothed knee angle",
+        linewidth=2
+    )
+
+    for rep in repetitions:
+
+        start = rep["start_time"]
+        bottom = rep["bottom_time"]
+        end = rep["end_time"]
+
+        plt.axvspan(
+            start,
+            bottom,
+            color="blue",
+            alpha=0.10
+        )
+
+        plt.axvspan(
+            bottom,
+            end,
+            color="green",
+            alpha=0.10
+        )
+
+        plt.scatter(
+            bottom,
+            rep["bottom_metrics"]["knee_angle"],
+            color="red",
+            zorder=5
+        )
+
+        plt.annotate(
+            f"Rep {rep['rep_id']}\n"
+            f"{bottom:.2f}s\n"
+            f"{rep['min_knee_angle']:.1f}°",
+            (
+                bottom,
+                rep["bottom_metrics"]["knee_angle"]
+            ),
+            xytext=(0, -35),
+            textcoords="offset points",
+            ha="center"
+        )
+
+    plt.xlabel("Time (seconds)")
+    plt.ylabel("Knee angle (degrees)")
+    plt.title("Squat Repetition Detection")
+    plt.grid(alpha=0.3)
+    plt.legend()
+    plt.margins(y=0.2)
+    plt.tight_layout()
+
+    plt.savefig(
+        OUTPUT_DIR / "rep_detection.png",
+        dpi=150
+    )
+
+    plt.close()
+
+
+def main():
+
+    if not INPUT_PATH.exists():
+
+        raise FileNotFoundError(
+            "pose_data.json not found. "
+            "Run scripts.test_pose first."
+        )
+
+    with open(INPUT_PATH, "r") as file:
+
+        data = json.load(file)
+
+    records = data["frames"]
+    metadata = data["metadata"]
+    fps = metadata["fps"]
+
+    if not records:
+        raise ValueError("No frame records found")
+
+    # Preserve reported and decoded frame counts.
+
+    metadata["reported_frame_count"] = metadata.get(
+        "reported_frame_count",
+        metadata["frame_count"]
+    )
+
+    metadata["decoded_frame_count"] = len(records)
+
+    metadata["decoded_duration"] = (
+        len(records) / fps
+    )
+
+    print("Reported frames:",
+          metadata["reported_frame_count"])
+
+    print("Decoded frames:",
+          metadata["decoded_frame_count"])
+
+    print("Applying temporal smoothing...")
+
+    records = smooth_frame_metrics(
+        records,
+        fps
+    )
+
+    print("Detecting repetitions...")
+
+    repetitions = detect_repetitions(records)
+
+    result = {
+        "metadata": metadata,
+        "selected_side": data["selected_side"],
+        "side_quality_scores": data[
+            "side_quality_scores"
+        ],
+        "rep_count": len(repetitions),
+        "repetitions": repetitions,
+        "frames": records
+    }
+
+    with open(OUTPUT_PATH, "w") as file:
+
+        json.dump(
+            result,
+            file,
+            indent=2,
+            allow_nan=False
+        )
+
+    plot_smoothed_angles(records)
+
+    plot_repetitions(
+        records,
+        repetitions
+    )
+
+    print("\nAnalysis complete")
+
+    print(
+        f"Total repetitions: {len(repetitions)}"
+    )
+
+    for rep in repetitions:
+
+        print(f"\nRepetition {rep['rep_id']}")
+
+        print(
+            f"Start: {rep['start_time']:.3f}s"
+        )
+
+        print(
+            f"Bottom: {rep['bottom_time']:.3f}s"
+        )
+
+        print(
+            f"End: {rep['end_time']:.3f}s"
+        )
+
+        print(
+            f"Duration: {rep['duration']:.3f}s"
+        )
+
+        print(
+            f"Minimum knee angle: "
+            f"{rep['min_knee_angle']:.2f}°"
+        )
+
+    print("\nOutputs saved to:", OUTPUT_DIR)
+
+
+if __name__ == "__main__":
+    main()
+
+========== biomechanics/smoothing.py ==========
+
+import numpy as np
+
+from scipy.ndimage import median_filter
+from scipy.signal import savgol_filter
+
+from config import (
+    MEDIAN_WINDOW_SECONDS,
+    SAVGOL_WINDOW_SECONDS,
+    SAVGOL_POLYORDER
+)
+
+
+def get_window_size(seconds, fps, length):
+
+    window = max(1, round(seconds * fps))
+
+    if window % 2 == 0:
+        window += 1
+
+    max_window = (
+        length if length % 2 == 1
+        else length - 1
+    )
+
+    return max(1, min(window, max_window))
+
+
+def smooth_signal(values, fps):
+
+    if fps <= 0:
+        raise ValueError("FPS must be positive")
+
+    raw = np.asarray(values, dtype=float)
+
+    smoothed = raw.copy()
+
+    valid = np.isfinite(raw)
+
+    # Find contiguous valid segments.
+    # Do not smooth across missing measurements.
+
+    boundaries = np.diff(
+        np.concatenate(([False], valid, [False]))
+        .astype(int)
+    )
+
+    starts = np.where(boundaries == 1)[0]
+    ends = np.where(boundaries == -1)[0]
+
+    for start, end in zip(starts, ends):
+
+        segment = raw[start:end]
+
+        median_window = get_window_size(
+            MEDIAN_WINDOW_SECONDS,
+            fps,
+            len(segment)
+        )
+
+        savgol_window = get_window_size(
+            SAVGOL_WINDOW_SECONDS,
+            fps,
+            len(segment)
+        )
+
+        filtered = median_filter(
+            segment,
+            size=median_window,
+            mode="nearest"
+        )
+
+        if savgol_window > SAVGOL_POLYORDER:
+
+            filtered = savgol_filter(
+                filtered,
+                window_length=savgol_window,
+                polyorder=SAVGOL_POLYORDER,
+                mode="interp"
+            )
+
+        smoothed[start:end] = filtered
+
+    return [
+        float(value) if np.isfinite(value)
+        else None
+        for value in smoothed
+    ]
+
+
+def smooth_frame_metrics(records, fps):
+
+    metric_names = [
+        "knee_angle",
+        "hip_angle",
+        "back_angle",
+        "depth_proxy_px",
+        "midfoot_x"
+    ]
+
+    for record in records:
+        record["smoothed_metrics"] = {}
+
+    for metric in metric_names:
+
+        values = [
+            record["metrics"].get(metric)
+            for record in records
+        ]
+
+        smoothed = smooth_signal(values, fps)
+
+        for record, value in zip(records, smoothed):
+
+            if value is not None and metric.endswith("_angle"):
+                value = float(np.clip(value, 0, 180))
+
+            record["smoothed_metrics"][metric] = value
+
+    return records
+
+========== biomechanics/rep_detector.py ==========
+
+from enum import Enum
+
+from config import (
+    STANDING_ANGLE,
+    DESCENT_ANGLE,
+    MIN_REP_EXCURSION,
+    BOTTOM_REVERSAL,
+    MIN_REP_DURATION,
+    MAX_REP_DURATION
+)
+
+
+class RepState(Enum):
+
+    SEEK_STANDING = "seeking_standing"
+    STANDING = "standing"
+    DESCENDING = "descending"
+    ASCENDING = "ascending"
+
+
+def get_angle(record):
+
+    return record["smoothed_metrics"].get(
+        "knee_angle"
+    )
+
+
+def summarize_rep(records, start, bottom, end, rep_id):
+
+    segment = records[start:end + 1]
+
+    start_record = records[start]
+    bottom_record = records[bottom]
+    end_record = records[end]
+
+    def minimum(metric, source):
+
+        values = [
+            record[source].get(metric)
+            for record in segment
+        ]
+
+        valid = [
+            value for value in values
+            if value is not None
+        ]
+
+        return min(valid) if valid else None
+
+    start_time = start_record["timestamp_ms"] / 1000
+    bottom_time = bottom_record["timestamp_ms"] / 1000
+    end_time = end_record["timestamp_ms"] / 1000
+
+    return {
+        "rep_id": rep_id,
+
+        "start_frame": start_record["frame_id"],
+        "bottom_frame": bottom_record["frame_id"],
+        "end_frame": end_record["frame_id"],
+
+        "start_time": start_time,
+        "bottom_time": bottom_time,
+        "end_time": end_time,
+
+        "duration": end_time - start_time,
+
+        "descent_duration": bottom_time - start_time,
+        "ascent_duration": end_time - bottom_time,
+
+        "min_knee_angle": minimum(
+            "knee_angle", "smoothed_metrics"
+        ),
+
+        "min_hip_angle": minimum(
+            "hip_angle", "smoothed_metrics"
+        ),
+
+        "min_back_angle": minimum(
+            "back_angle", "smoothed_metrics"
+        ),
+
+        "raw_min_knee_angle": minimum(
+            "knee_angle", "metrics"
+        ),
+
+        "raw_min_hip_angle": minimum(
+            "hip_angle", "metrics"
+        ),
+
+        "raw_min_back_angle": minimum(
+            "back_angle", "metrics"
+        ),
+
+        "bottom_metrics": bottom_record[
+            "smoothed_metrics"
+        ].copy(),
+
+        "raw_bottom_metrics": bottom_record[
+            "metrics"
+        ].copy()
+    }
+
+
+def detect_repetitions(records):
+
+    state = RepState.SEEK_STANDING
+
+    repetitions = []
+
+    start_index = None
+    bottom_index = None
+    last_standing_index = None
+
+    for index, record in enumerate(records):
+
+        angle = get_angle(record)
+
+        # Missing evidence invalidates an active cycle.
+        # Never assume movement across an occlusion.
+
+        if angle is None:
+
+            state = RepState.SEEK_STANDING
+
+            start_index = None
+            bottom_index = None
+            last_standing_index = None
+
+            continue
+
+        if state == RepState.SEEK_STANDING:
+
+            if angle >= STANDING_ANGLE:
+
+                state = RepState.STANDING
+                last_standing_index = index
+
+            continue
+
+        if state == RepState.STANDING:
+
+            if angle >= STANDING_ANGLE:
+
+                last_standing_index = index
+
+            elif angle <= DESCENT_ANGLE:
+
+                start_index = last_standing_index
+                bottom_index = index
+
+                state = RepState.DESCENDING
+
+            continue
+
+        # Timeout for an active repetition.
+
+        elapsed = (
+            record["timestamp_ms"]
+            - records[start_index]["timestamp_ms"]
+        ) / 1000
+
+        if elapsed > MAX_REP_DURATION:
+
+            state = RepState.SEEK_STANDING
+
+            start_index = None
+            bottom_index = None
+            last_standing_index = None
+
+            if angle >= STANDING_ANGLE:
+
+                state = RepState.STANDING
+                last_standing_index = index
+
+            continue
+
+        # Track the lowest observed angle.
+        # This also handles a second dip near the bottom.
+
+        if angle < get_angle(records[bottom_index]):
+
+            bottom_index = index
+            state = RepState.DESCENDING
+
+        bottom_angle = get_angle(
+            records[bottom_index]
+        )
+
+        if state == RepState.DESCENDING:
+
+            if angle - bottom_angle >= BOTTOM_REVERSAL:
+
+                state = RepState.ASCENDING
+
+        if angle >= STANDING_ANGLE:
+
+            start_angle = get_angle(
+                records[start_index]
+            )
+
+            excursion = start_angle - bottom_angle
+
+            valid_rep = (
+                state == RepState.ASCENDING
+                and excursion >= MIN_REP_EXCURSION
+                and MIN_REP_DURATION <= elapsed
+                <= MAX_REP_DURATION
+            )
+
+            if valid_rep:
+
+                repetitions.append(
+                    summarize_rep(
+                        records,
+                        start_index,
+                        bottom_index,
+                        index,
+                        len(repetitions) + 1
+                    )
+                )
+
+            state = RepState.STANDING
+
+            last_standing_index = index
+            start_index = None
+            bottom_index = None
+
+    return repetitions

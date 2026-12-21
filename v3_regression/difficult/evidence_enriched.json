@@ -1,0 +1,768 @@
+{
+  "schema_version": "1.1",
+  "video": {
+    "fps": 29.718630055105393,
+    "frame_count": 295,
+    "width": 480,
+    "height": 848,
+    "duration": 9.926433333333334,
+    "reported_frame_count": 295,
+    "decoded_frame_count": 295,
+    "decoded_duration": 9.926433333333334,
+    "processed_frame_count": 295,
+    "first_timestamp_ms": 0,
+    "last_timestamp_ms": 9893
+  },
+  "pose": {
+    "selected_side": "right",
+    "side_quality_scores": {
+      "left": 0.33073427439886405,
+      "right": 0.6620218873051833
+    }
+  },
+  "tracking": {
+    "mode": "hybrid",
+    "counts": {
+      "unavailable": 103,
+      "detected": 21,
+      "tracked": 171
+    },
+    "coverage": 0.6508474576271186,
+    "tracking_seconds": 8.679339199945389,
+    "tracking_fps": 33.98876264702918
+  },
+  "quality_policy": {
+    "landmark_visibility_min": 0.6,
+    "landmark_presence_min": 0.6,
+    "purpose": "Engineering quality checks only"
+  },
+  "warnings": [],
+  "repetition_count": 3,
+  "repetitions": [
+    {
+      "rep_id": 1,
+      "timing": {
+        "start_frame": 54,
+        "bottom_frame": 97,
+        "end_frame": 120,
+        "start_time": 1.817,
+        "bottom_time": 3.264,
+        "end_time": 4.038,
+        "duration": 2.221,
+        "descent_duration": 1.4469999999999998,
+        "ascent_duration": 0.7740000000000005
+      },
+      "biomechanics": {
+        "min_knee_angle": 108.42884957434562,
+        "min_hip_angle": 122.03365985553691,
+        "min_back_angle": 69.96548941919873,
+        "raw_min_knee_angle": 100.657528434197,
+        "raw_min_hip_angle": 117.74774642885706,
+        "raw_min_back_angle": 68.56569798677457,
+        "bottom_metrics": {
+          "knee_angle": null,
+          "hip_angle": null,
+          "back_angle": 71.3444295063315,
+          "depth_proxy_px": null,
+          "midfoot_x": null
+        },
+        "raw_bottom_metrics": {
+          "knee_angle": null,
+          "hip_angle": null,
+          "back_angle": 79.6556511926419,
+          "depth_proxy_px": null,
+          "midfoot_x": null
+        }
+      },
+      "barbell": {
+        "frames": 67,
+        "valid_frames": 61,
+        "coverage": 0.9104477611940298,
+        "horizontal_range_px": 60.29998779296875,
+        "descent_vertical_px": 154.5,
+        "descent_horizontal_px": -33.0,
+        "midfoot_coverage": 0.5074626865671642,
+        "midfoot_rmse_px": 14.26899885871138,
+        "max_abs_midfoot_offset_px": 37.75868225097656,
+        "endpoint_availability": {
+          "start": true,
+          "bottom": true,
+          "end": true
+        },
+        "quality": {
+          "reliability": "limited",
+          "identity_verified": false,
+          "initialization_confirmed": true,
+          "initialization": {
+            "frame_id": 15,
+            "hits": 3,
+            "score": 0.7070027620004051
+          },
+          "total_frames": 67,
+          "valid_frames": 61,
+          "coverage": 0.9104477611940298,
+          "detected_frames": 6,
+          "tracked_frames": 55,
+          "unavailable_frames": 6,
+          "median_radius_px": 68.5,
+          "radius_cv": 0.101923711524448,
+          "max_normalized_jump": 0.3724714748480664,
+          "large_jump_count": 0,
+          "longest_missing_run_frames": 2,
+          "longest_missing_run_seconds": 0.06729785310734462,
+          "failed_checks": [],
+          "limitations": [
+            "Tracked object identity has not been independently verified."
+          ],
+          "policy": {
+            "minimum_coverage": 0.5,
+            "preferred_coverage": 0.9,
+            "maximum_radius_cv": 0.2,
+            "maximum_normalized_jump": 0.5,
+            "maximum_missing_seconds": 0.5,
+            "purpose": "Engineering quality checks only"
+          },
+          "measurement_quality": {
+            "horizontal_range_px": "limited",
+            "descent_vertical_px": "limited",
+            "descent_horizontal_px": "limited",
+            "midfoot_rmse_px": "limited",
+            "max_abs_midfoot_offset_px": "limited"
+          }
+        }
+      },
+      "bottom_plate": {
+        "frame_id": 97,
+        "timestamp_ms": 3264,
+        "midfoot_x": null,
+        "x": 161.5,
+        "y": 433.5,
+        "radius": 68.5,
+        "status": "tracked",
+        "method": "csrt",
+        "score": null,
+        "quality_reason": "validated_prediction",
+        "radius_anchor": 67.91999816894531,
+        "confirmed_radius_median": 63.599998474121094,
+        "frames_since_detection": 1
+      },
+      "quality": {
+        "bottom_landmarks": {
+          "shoulder": {
+            "visibility": 0.997193455696106,
+            "presence": 0.9994469285011292,
+            "in_frame": true,
+            "usable": true
+          },
+          "hip": {
+            "visibility": 0.9983629584312439,
+            "presence": 0.9999810457229614,
+            "in_frame": true,
+            "usable": true
+          },
+          "knee": {
+            "visibility": 0.5501202344894409,
+            "presence": 0.9993026256561279,
+            "in_frame": true,
+            "usable": false
+          },
+          "ankle": {
+            "visibility": 0.5075965523719788,
+            "presence": 0.9992806315422058,
+            "in_frame": true,
+            "usable": false
+          },
+          "heel": {
+            "visibility": 0.45589548349380493,
+            "presence": 0.9993528723716736,
+            "in_frame": true,
+            "usable": false
+          },
+          "foot_index": {
+            "visibility": 0.6020639538764954,
+            "presence": 0.9974242448806763,
+            "in_frame": true,
+            "usable": true
+          }
+        },
+        "raw_metric_coverage": {
+          "knee_angle": 0.5671641791044776,
+          "hip_angle": 0.6119402985074627,
+          "back_angle": 1.0,
+          "depth_proxy_px": 0.6119402985074627,
+          "midfoot_x": 0.5522388059701493
+        },
+        "plate_coverage": 0.9104477611940298,
+        "midfoot_coverage": 0.5074626865671642,
+        "unavailable_plate_frames": [
+          71,
+          82,
+          83,
+          94,
+          95,
+          106
+        ]
+      },
+      "limitations": [
+        "2D projected geometry; camera perspective not validated",
+        "Plate centre is a barbell-axis proxy",
+        "Hip and knee joint centres are not hip crease and patella landmarks",
+        "Landmark quality scores and tracking coverage are not accuracy estimates"
+      ],
+      "temporal": {
+        "hip_drive": {
+          "bottom_frame": 97,
+          "early_ascent_frame": 103,
+          "early_ascent_time": 3.466,
+          "hip_rise_px": 3.8561086654663086,
+          "shoulder_rise_px": 54.47722053527832,
+          "hip_horizontal_delta_px": 16.59580707550049,
+          "relative_rise_px": -50.62111186981201,
+          "paired_coverage": 1.0
+        },
+        "torso": {
+          "coverage": 1.0,
+          "minimum": 69.35299426612984,
+          "maximum": 87.52676789933182,
+          "std": 5.307805661760018,
+          "early_ascent_change_deg": -5.010754809540913
+        },
+        "foot": {
+          "baseline_relative_heel_px": 2.992551803588867,
+          "peak_relative_heel_change_px": 17.446476936340332,
+          "peak_frame": 57,
+          "peak_time": 1.918,
+          "heel_coverage": 0.5522388059701493,
+          "inclination_deg": {
+            "coverage": 0.5522388059701493,
+            "minimum": -3.7939494343484013,
+            "maximum": 37.90806980791769,
+            "std": 6.573394815212559
+          }
+        },
+        "keyframes": {
+          "start": {
+            "frame_id": 54,
+            "timestamp_ms": 1817
+          },
+          "mid_descent": {
+            "frame_id": 75,
+            "timestamp_ms": 2524
+          },
+          "bottom": {
+            "frame_id": 97,
+            "timestamp_ms": 3264
+          },
+          "early_ascent": {
+            "frame_id": 103,
+            "timestamp_ms": 3466
+          },
+          "mid_ascent": {
+            "frame_id": 108,
+            "timestamp_ms": 3634
+          },
+          "end": {
+            "frame_id": 120,
+            "timestamp_ms": 4038
+          }
+        },
+        "limitations": [
+          "Raw 2D landmark estimates; camera motion and perspective not validated",
+          "Early ascent is first 25% of ascent frame interval, an engineering choice",
+          "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+          "No technique pass/fail thresholds applied"
+        ]
+      }
+    },
+    {
+      "rep_id": 2,
+      "timing": {
+        "start_frame": 121,
+        "bottom_frame": 130,
+        "end_frame": 140,
+        "start_time": 4.072,
+        "bottom_time": 4.374,
+        "end_time": 4.711,
+        "duration": 0.6390000000000002,
+        "descent_duration": 0.3019999999999996,
+        "ascent_duration": 0.33700000000000063
+      },
+      "biomechanics": {
+        "min_knee_angle": 92.36135749179569,
+        "min_hip_angle": 93.89805000440097,
+        "min_back_angle": 70.53232252239565,
+        "raw_min_knee_angle": 92.02730205539461,
+        "raw_min_hip_angle": 79.49071847659113,
+        "raw_min_back_angle": 70.54918908391939,
+        "bottom_metrics": {
+          "knee_angle": 96.7131817965782,
+          "hip_angle": 94.24176191367002,
+          "back_angle": 72.41487032435305,
+          "depth_proxy_px": -55.91785763693856,
+          "midfoot_x": 217.13889028642552
+        },
+        "raw_bottom_metrics": {
+          "knee_angle": 92.02730205539461,
+          "hip_angle": 79.49071847659113,
+          "back_angle": 72.27169801278608,
+          "depth_proxy_px": -17.923012733459473,
+          "midfoot_x": 234.12219285964966
+        }
+      },
+      "barbell": {
+        "frames": 20,
+        "valid_frames": 6,
+        "coverage": 0.3,
+        "horizontal_range_px": 1.0,
+        "descent_vertical_px": null,
+        "descent_horizontal_px": null,
+        "midfoot_coverage": 0.0,
+        "midfoot_rmse_px": null,
+        "max_abs_midfoot_offset_px": null,
+        "endpoint_availability": {
+          "start": true,
+          "bottom": false,
+          "end": false
+        },
+        "quality": {
+          "reliability": "unreliable",
+          "identity_verified": false,
+          "initialization_confirmed": true,
+          "initialization": {
+            "frame_id": 15,
+            "hits": 3,
+            "score": 0.7070027620004051
+          },
+          "total_frames": 20,
+          "valid_frames": 6,
+          "coverage": 0.3,
+          "detected_frames": 0,
+          "tracked_frames": 6,
+          "unavailable_frames": 14,
+          "median_radius_px": 69.75,
+          "radius_cv": 0.05619338302325352,
+          "max_normalized_jump": 0.12903225806451613,
+          "large_jump_count": 0,
+          "longest_missing_run_frames": 14,
+          "longest_missing_run_seconds": 0.4710849717514124,
+          "failed_checks": [
+            "low_tracking_coverage"
+          ],
+          "limitations": [
+            "Less than half of the frames contain valid tracking observations.",
+            "Tracked object identity has not been independently verified."
+          ],
+          "policy": {
+            "minimum_coverage": 0.5,
+            "preferred_coverage": 0.9,
+            "maximum_radius_cv": 0.2,
+            "maximum_normalized_jump": 0.5,
+            "maximum_missing_seconds": 0.5,
+            "purpose": "Engineering quality checks only"
+          },
+          "measurement_quality": {
+            "horizontal_range_px": "unreliable",
+            "descent_vertical_px": "unavailable",
+            "descent_horizontal_px": "unavailable",
+            "midfoot_rmse_px": "unavailable",
+            "max_abs_midfoot_offset_px": "unavailable"
+          }
+        }
+      },
+      "bottom_plate": {
+        "frame_id": 130,
+        "timestamp_ms": 4374,
+        "midfoot_x": 234.12219285964966,
+        "x": null,
+        "y": null,
+        "radius": null,
+        "status": "unavailable",
+        "method": null,
+        "score": null,
+        "quality_reason": "no_compatible_candidate",
+        "radius_anchor": 67.91999816894531,
+        "lost_frames": 4
+      },
+      "quality": {
+        "bottom_landmarks": {
+          "shoulder": {
+            "visibility": 0.9960352778434753,
+            "presence": 0.9793702960014343,
+            "in_frame": true,
+            "usable": true
+          },
+          "hip": {
+            "visibility": 0.9972841739654541,
+            "presence": 0.9985758066177368,
+            "in_frame": true,
+            "usable": true
+          },
+          "knee": {
+            "visibility": 0.7061187028884888,
+            "presence": 0.9983882904052734,
+            "in_frame": true,
+            "usable": true
+          },
+          "ankle": {
+            "visibility": 0.6592740416526794,
+            "presence": 0.9892662763595581,
+            "in_frame": true,
+            "usable": true
+          },
+          "heel": {
+            "visibility": 0.6431596875190735,
+            "presence": 0.9815791845321655,
+            "in_frame": true,
+            "usable": true
+          },
+          "foot_index": {
+            "visibility": 0.6908469796180725,
+            "presence": 0.9378616809844971,
+            "in_frame": true,
+            "usable": true
+          }
+        },
+        "raw_metric_coverage": {
+          "knee_angle": 0.6,
+          "hip_angle": 0.7,
+          "back_angle": 1.0,
+          "depth_proxy_px": 0.7,
+          "midfoot_x": 0.6
+        },
+        "plate_coverage": 0.3,
+        "midfoot_coverage": 0.0,
+        "unavailable_plate_frames": [
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140
+        ]
+      },
+      "limitations": [
+        "2D projected geometry; camera perspective not validated",
+        "Plate centre is a barbell-axis proxy",
+        "Hip and knee joint centres are not hip crease and patella landmarks",
+        "Landmark quality scores and tracking coverage are not accuracy estimates"
+      ],
+      "temporal": {
+        "hip_drive": {
+          "bottom_frame": 130,
+          "early_ascent_frame": 132,
+          "early_ascent_time": 4.442,
+          "hip_rise_px": -1.8329544067382812,
+          "shoulder_rise_px": -10.067501068115234,
+          "hip_horizontal_delta_px": 2.5986313819885254,
+          "relative_rise_px": 8.234546661376953,
+          "paired_coverage": 1.0
+        },
+        "torso": {
+          "coverage": 1.0,
+          "minimum": 70.54918908391939,
+          "maximum": 79.54980492075931,
+          "std": 3.1504577013439468,
+          "early_ascent_change_deg": -1.722508928866688
+        },
+        "foot": {
+          "baseline_relative_heel_px": null,
+          "peak_relative_heel_change_px": null,
+          "peak_frame": null,
+          "peak_time": null,
+          "heel_coverage": 0.6,
+          "inclination_deg": {
+            "coverage": 0.6,
+            "minimum": -2.61868478311319,
+            "maximum": 14.119501186709623,
+            "std": 4.2179958281482595
+          }
+        },
+        "keyframes": {
+          "start": {
+            "frame_id": 121,
+            "timestamp_ms": 4072
+          },
+          "mid_descent": {
+            "frame_id": 125,
+            "timestamp_ms": 4206
+          },
+          "bottom": {
+            "frame_id": 130,
+            "timestamp_ms": 4374
+          },
+          "early_ascent": {
+            "frame_id": 132,
+            "timestamp_ms": 4442
+          },
+          "mid_ascent": {
+            "frame_id": 135,
+            "timestamp_ms": 4543
+          },
+          "end": {
+            "frame_id": 140,
+            "timestamp_ms": 4711
+          }
+        },
+        "limitations": [
+          "Raw 2D landmark estimates; camera motion and perspective not validated",
+          "Early ascent is first 25% of ascent frame interval, an engineering choice",
+          "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+          "No technique pass/fail thresholds applied"
+        ]
+      }
+    },
+    {
+      "rep_id": 3,
+      "timing": {
+        "start_frame": 189,
+        "bottom_frame": 231,
+        "end_frame": 260,
+        "start_time": 6.36,
+        "bottom_time": 7.773,
+        "end_time": 8.749,
+        "duration": 2.3890000000000002,
+        "descent_duration": 1.4129999999999994,
+        "ascent_duration": 0.9760000000000009
+      },
+      "biomechanics": {
+        "min_knee_angle": 101.99617617359698,
+        "min_hip_angle": 115.19922729394634,
+        "min_back_angle": 69.98508099132555,
+        "raw_min_knee_angle": 100.58037531204172,
+        "raw_min_hip_angle": 114.97658019605088,
+        "raw_min_back_angle": 63.16494393706299,
+        "bottom_metrics": {
+          "knee_angle": null,
+          "hip_angle": null,
+          "back_angle": 79.81247871210331,
+          "depth_proxy_px": null,
+          "midfoot_x": null
+        },
+        "raw_bottom_metrics": {
+          "knee_angle": null,
+          "hip_angle": null,
+          "back_angle": 80.40933353152228,
+          "depth_proxy_px": null,
+          "midfoot_x": null
+        }
+      },
+      "barbell": {
+        "frames": 72,
+        "valid_frames": 57,
+        "coverage": 0.7916666666666666,
+        "horizontal_range_px": 80.5,
+        "descent_vertical_px": 207.19998168945312,
+        "descent_horizontal_px": 19.199996948242188,
+        "midfoot_coverage": 0.3611111111111111,
+        "midfoot_rmse_px": 25.73422071766683,
+        "max_abs_midfoot_offset_px": 42.96780490875244,
+        "endpoint_availability": {
+          "start": true,
+          "bottom": true,
+          "end": true
+        },
+        "quality": {
+          "reliability": "limited",
+          "identity_verified": false,
+          "initialization_confirmed": true,
+          "initialization": {
+            "frame_id": 15,
+            "hits": 3,
+            "score": 0.7070027620004051
+          },
+          "total_frames": 72,
+          "valid_frames": 57,
+          "coverage": 0.7916666666666666,
+          "detected_frames": 8,
+          "tracked_frames": 49,
+          "unavailable_frames": 15,
+          "median_radius_px": 74.5,
+          "radius_cv": 0.12550870623208626,
+          "max_normalized_jump": 0.21850765900804975,
+          "large_jump_count": 0,
+          "longest_missing_run_frames": 5,
+          "longest_missing_run_seconds": 0.16824463276836157,
+          "failed_checks": [],
+          "limitations": [
+            "Tracking coverage is incomplete.",
+            "Tracked object identity has not been independently verified."
+          ],
+          "policy": {
+            "minimum_coverage": 0.5,
+            "preferred_coverage": 0.9,
+            "maximum_radius_cv": 0.2,
+            "maximum_normalized_jump": 0.5,
+            "maximum_missing_seconds": 0.5,
+            "purpose": "Engineering quality checks only"
+          },
+          "measurement_quality": {
+            "horizontal_range_px": "limited",
+            "descent_vertical_px": "limited",
+            "descent_horizontal_px": "limited",
+            "midfoot_rmse_px": "limited",
+            "max_abs_midfoot_offset_px": "limited"
+          }
+        }
+      },
+      "bottom_plate": {
+        "frame_id": 231,
+        "timestamp_ms": 7773,
+        "midfoot_x": null,
+        "x": 197.40000915527344,
+        "y": 476.6000061035156,
+        "radius": 77.60000610351562,
+        "status": "detected",
+        "method": "hough_circle",
+        "score": 0.5550596093799395,
+        "quality_reason": "confirmed_detection",
+        "radius_anchor": 67.91999816894531,
+        "confirmed_radius_median": 75.18000793457031,
+        "frames_since_detection": 0
+      },
+      "quality": {
+        "bottom_landmarks": {
+          "shoulder": {
+            "visibility": 0.9981408715248108,
+            "presence": 0.9996336698532104,
+            "in_frame": true,
+            "usable": true
+          },
+          "hip": {
+            "visibility": 0.9992168545722961,
+            "presence": 0.9999808073043823,
+            "in_frame": true,
+            "usable": true
+          },
+          "knee": {
+            "visibility": 0.5207732915878296,
+            "presence": 0.9986721277236938,
+            "in_frame": true,
+            "usable": false
+          },
+          "ankle": {
+            "visibility": 0.4443073272705078,
+            "presence": 0.9991359114646912,
+            "in_frame": true,
+            "usable": false
+          },
+          "heel": {
+            "visibility": 0.39687779545783997,
+            "presence": 0.999234676361084,
+            "in_frame": true,
+            "usable": false
+          },
+          "foot_index": {
+            "visibility": 0.5807640552520752,
+            "presence": 0.9982353448867798,
+            "in_frame": true,
+            "usable": false
+          }
+        },
+        "raw_metric_coverage": {
+          "knee_angle": 0.4861111111111111,
+          "hip_angle": 0.5416666666666666,
+          "back_angle": 1.0,
+          "depth_proxy_px": 0.5416666666666666,
+          "midfoot_x": 0.4722222222222222
+        },
+        "plate_coverage": 0.7916666666666666,
+        "midfoot_coverage": 0.3611111111111111,
+        "unavailable_plate_frames": [
+          199,
+          200,
+          201,
+          202,
+          203,
+          214,
+          215,
+          220,
+          245,
+          246,
+          248,
+          249,
+          250,
+          251,
+          252
+        ]
+      },
+      "limitations": [
+        "2D projected geometry; camera perspective not validated",
+        "Plate centre is a barbell-axis proxy",
+        "Hip and knee joint centres are not hip crease and patella landmarks",
+        "Landmark quality scores and tracking coverage are not accuracy estimates"
+      ],
+      "temporal": {
+        "hip_drive": {
+          "bottom_frame": 231,
+          "early_ascent_frame": 238,
+          "early_ascent_time": 8.008,
+          "hip_rise_px": 11.656678199768066,
+          "shoulder_rise_px": 26.886363983154297,
+          "hip_horizontal_delta_px": 17.568297386169434,
+          "relative_rise_px": -15.22968578338623,
+          "paired_coverage": 1.0
+        },
+        "torso": {
+          "coverage": 1.0,
+          "minimum": 63.16494393706299,
+          "maximum": 88.81749052836332,
+          "std": 5.9598768801052735,
+          "early_ascent_change_deg": 3.803677632256438
+        },
+        "foot": {
+          "baseline_relative_heel_px": 9.112407684326172,
+          "peak_relative_heel_change_px": 29.764179229736328,
+          "peak_frame": 220,
+          "peak_time": 7.403,
+          "heel_coverage": 0.4722222222222222,
+          "inclination_deg": {
+            "coverage": 0.4722222222222222,
+            "minimum": -19.459869348728162,
+            "maximum": 78.50696913335456,
+            "std": 21.78633774178619
+          }
+        },
+        "keyframes": {
+          "start": {
+            "frame_id": 189,
+            "timestamp_ms": 6360
+          },
+          "mid_descent": {
+            "frame_id": 210,
+            "timestamp_ms": 7066
+          },
+          "bottom": {
+            "frame_id": 231,
+            "timestamp_ms": 7773
+          },
+          "early_ascent": {
+            "frame_id": 238,
+            "timestamp_ms": 8008
+          },
+          "mid_ascent": {
+            "frame_id": 245,
+            "timestamp_ms": 8244
+          },
+          "end": {
+            "frame_id": 260,
+            "timestamp_ms": 8749
+          }
+        },
+        "limitations": [
+          "Raw 2D landmark estimates; camera motion and perspective not validated",
+          "Early ascent is first 25% of ascent frame interval, an engineering choice",
+          "Heel elevation relative to toe is not floor contact; baseline is median of first five frames",
+          "No technique pass/fail thresholds applied"
+        ]
+      }
+    }
+  ]
+}

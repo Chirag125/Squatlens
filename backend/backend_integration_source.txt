@@ -1,0 +1,938 @@
+
+========== scripts/test_pose.py ==========
+
+import cv2
+import json
+import matplotlib.pyplot as plt
+
+from config import (
+    SAMPLE_VIDEO_PATH,
+    OUTPUT_DIR
+)
+
+from vision.video_processor import VideoProcessor
+from vision.pose_estimator import PoseEstimator
+
+from vision.quality_validator import (
+    select_body_side,
+    is_valid_landmark
+)
+
+from biomechanics.angles import calculate_metrics
+
+
+CONNECTIONS = [
+    ("shoulder", "hip"),
+    ("hip", "knee"),
+    ("knee", "ankle"),
+    ("ankle", "heel"),
+    ("heel", "foot_index"),
+    ("foot_index", "ankle")
+]
+
+
+def draw_landmarks(frame, landmarks, side):
+
+    if landmarks is None:
+        return frame
+
+    for first, second in CONNECTIONS:
+
+        a = landmarks[f"{side}_{first}"]
+        b = landmarks[f"{side}_{second}"]
+
+        if not (
+            is_valid_landmark(a)
+            and is_valid_landmark(b)
+        ):
+            continue
+
+        point_a = (
+            int(a["x"]),
+            int(a["y"])
+        )
+
+        point_b = (
+            int(b["x"]),
+            int(b["y"])
+        )
+
+        cv2.line(
+            frame,
+            point_a,
+            point_b,
+            (0, 255, 0),
+            2
+        )
+
+    for name, point in landmarks.items():
+
+        if not name.startswith(side):
+            continue
+
+        if not is_valid_landmark(point):
+            continue
+
+        x = int(point["x"])
+        y = int(point["y"])
+
+        cv2.circle(
+            frame,
+            (x, y),
+            4,
+            (0, 255, 0),
+            -1
+        )
+
+    return frame
+
+
+def draw_metrics(frame, metrics):
+
+    for index, (name, value) in enumerate(
+        metrics.items()
+    ):
+
+        display = (
+            f"{value:.2f}"
+            if value is not None
+            else "Unavailable"
+        )
+
+        cv2.putText(
+            frame,
+            f"{name}: {display}",
+            (15, 30 + index * 25),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.5,
+            (0, 255, 255),
+            1
+        )
+
+    return frame
+
+
+def plot_metrics(records):
+
+    timestamps = [
+        record["timestamp_ms"] / 1000
+        for record in records
+    ]
+
+    for metric in [
+        "knee_angle",
+        "hip_angle",
+        "back_angle"
+    ]:
+
+        values = [
+            record["metrics"].get(metric)
+            for record in records
+        ]
+
+        plt.figure(figsize=(12, 4))
+
+        plt.plot(
+            timestamps,
+            values,
+            label=metric
+        )
+
+        plt.xlabel("Time (seconds)")
+        plt.ylabel("Angle (degrees)")
+        plt.title(metric.replace("_", " ").title())
+        plt.grid(alpha=0.3)
+        plt.legend()
+        plt.tight_layout()
+
+        plt.savefig(
+            OUTPUT_DIR / f"{metric}.png",
+            dpi=150
+        )
+
+        plt.close()
+
+
+def main():
+
+    records = []
+
+    # PASS 1: Pose inference
+
+    with VideoProcessor(
+        SAMPLE_VIDEO_PATH
+    ) as video, PoseEstimator() as estimator:
+
+        metadata = video.get_metadata()
+
+        print("Video metadata:", metadata)
+
+        for index, timestamp, frame in video.read_frames():
+
+            landmarks = estimator.detect(
+                frame,
+                timestamp
+            )
+
+            records.append({
+                "frame_id": index,
+                "timestamp_ms": timestamp,
+                "landmarks": landmarks
+            })
+
+            if index % 30 == 0:
+
+                print(
+                    f"Processed {index}/"
+                    f"{metadata['frame_count']}"
+                )
+
+    if not records:
+        raise RuntimeError("No frames decoded")
+
+    metadata["reported_frame_count"] = metadata[
+    "frame_count"
+]
+
+    metadata["decoded_frame_count"] = len(records)
+
+    metadata["decoded_duration"] = (
+        len(records) / metadata["fps"]
+    )
+
+    if (
+        metadata["reported_frame_count"]
+        != metadata["decoded_frame_count"]
+    ):
+
+        print(
+            "Warning: Reported frame count differs "
+            "from actual decoded frame count"
+        )
+
+    if not any(r["landmarks"] for r in records):
+        raise RuntimeError("No pose detected")
+
+    side, scores = select_body_side(records)
+
+    print("Selected side:", side)
+    print("Quality scores:", scores)
+
+    # Calculate metrics from stored landmarks
+
+    for record in records:
+
+        record["metrics"] = calculate_metrics(
+            record["landmarks"],
+            side
+        )
+
+    # PASS 2: Render annotated video
+
+    output_path = OUTPUT_DIR / "annotated.mp4"
+
+    writer = cv2.VideoWriter(
+        str(output_path),
+        cv2.VideoWriter_fourcc(*"mp4v"),
+        metadata["fps"],
+        (
+            metadata["width"],
+            metadata["height"]
+        )
+    )
+
+    if not writer.isOpened():
+        raise RuntimeError(
+            "Unable to create annotated video"
+        )
+
+    rendered_frames = 0
+
+    try:
+
+        with VideoProcessor(
+            SAMPLE_VIDEO_PATH
+        ) as video:
+
+            for index, timestamp, frame in video.read_frames():
+
+                if index >= len(records):
+                    break
+
+                record = records[index]
+
+                frame = draw_landmarks(
+                    frame,
+                    record["landmarks"],
+                    side
+                )
+
+                frame = draw_metrics(
+                    frame,
+                    record["metrics"]
+                )
+
+                writer.write(frame)
+
+                rendered_frames += 1
+
+    finally:
+        writer.release()
+
+    if rendered_frames != len(records):
+        raise RuntimeError(
+            "Frame count mismatch during rendering"
+        )
+
+    # Persist structured evidence
+
+    result = {
+        "metadata": metadata,
+        "selected_side": side,
+        "side_quality_scores": scores,
+        "frames": records
+    }
+
+    with open(
+        OUTPUT_DIR / "pose_data.json",
+        "w"
+    ) as file:
+
+        json.dump(
+            result,
+            file,
+            indent=2,
+            allow_nan=False
+        )
+
+    plot_metrics(records)
+
+    print("Analysis completed successfully")
+    print("Outputs saved to:", OUTPUT_DIR)
+
+
+if __name__ == "__main__":
+    main()
+
+========== scripts/test_tracking.py ==========
+
+import argparse
+import json
+import time
+import math
+from pathlib import Path
+from collections import Counter, deque
+import cv2
+from tracking.barbell_detector import BarbellDetector
+from tracking.barbell_tracker import BarbellTracker
+from analysis.barbell_metrics import summarize_reps
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--mode', choices=['hybrid','detect'], default='hybrid')
+    parser.add_argument('--interval', type=int, default=10)
+    parser.add_argument('--video', type=Path, default=ROOT/'data/squat.mp4')
+    parser.add_argument('--pose', type=Path, default=ROOT/'outputs/rep_analysis.json')
+    args = parser.parse_args()
+    data = json.loads(args.pose.read_text(encoding='utf-8'))
+    records = {r['frame_id']:r for r in data['frames']}
+    out = ROOT/'outputs'/args.mode
+    out.mkdir(parents=True, exist_ok=True)
+    cap = cv2.VideoCapture(str(args.video))
+    if not cap.isOpened():
+        raise RuntimeError(f'Cannot open {args.video}')
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    w,h = (int(cap.get(k)) for k in (cv2.CAP_PROP_FRAME_WIDTH,cv2.CAP_PROP_FRAME_HEIGHT))
+    if not math.isfinite(fps) or fps <= 0 or min(w,h)<=0:
+        cap.release(); raise RuntimeError('Invalid video metadata')
+    writer = cv2.VideoWriter(str(out/'barbell_annotated.mp4'),cv2.VideoWriter_fourcc(*'mp4v'),fps,(w,h))
+    if not writer.isOpened():
+        cap.release(); raise RuntimeError('Cannot create video writer')
+    tracker = BarbellTracker(BarbellDetector(), args.interval, args.mode=='detect')
+    rows, trail = [], deque(maxlen=max(2,round(fps*2)))
+    elapsed = 0.0
+    try:
+        while True:
+            ok, frame = cap.read()
+            if not ok: break
+            i = len(rows)
+            record = records.get(i,{})
+            t = time.perf_counter()
+            p = tracker.update(frame,record.get('landmarks') or {},data['selected_side'],i)
+            elapsed += time.perf_counter()-t
+            mid = (record.get('metrics') or {}).get('midfoot_x')
+            if mid is not None and not math.isfinite(mid): mid = None
+            row = dict(frame_id=i,timestamp_ms=record.get('timestamp_ms',round(i*1000/fps)),midfoot_x=mid,**p)
+            rows.append(row)
+            if p['x'] is not None:
+                center = (round(p['x']),round(p['y']))
+                color = (0,255,0) if p['status']=='detected' else (0,200,255)
+                cv2.circle(frame,center,round(p['radius']),color,2)
+                cv2.circle(frame,center,4,color,-1)
+                trail.append(center)
+                for a,b in zip(trail,list(trail)[1:]): cv2.line(frame,a,b,(255,255,0),2)
+            else: trail.clear()
+            if mid is not None: cv2.line(frame,(round(mid),0),(round(mid),h-1),(255,0,255),1)
+            cv2.putText(frame,f"{i}: {p['status']}",(10,30),cv2.FONT_HERSHEY_SIMPLEX,.65,(255,255,255),2)
+            writer.write(frame)
+    finally:
+        cap.release(); writer.release()
+    if not rows: raise RuntimeError('No decoded frames')
+    counts = dict(Counter(r['status'] for r in rows))
+    output = dict(mode=args.mode,fps=fps,width=w,height=h,tracking_seconds=elapsed,
+        tracking_fps=len(rows)/elapsed if elapsed else None,counts=counts,
+        repetitions=data['repetitions'],rep_metrics=summarize_reps(rows,data['repetitions']),frames=rows)
+    (out/'barbell_tracking.json').write_text(json.dumps(output,indent=2,allow_nan=False),encoding='utf-8')
+    print(json.dumps({k:output[k] for k in ('counts','tracking_seconds','tracking_fps','rep_metrics')},indent=2))
+    print('Outputs:',out)
+
+if __name__=='__main__': main()
+
+
+========== scripts/test_evidence.py ==========
+
+import argparse
+import json
+from pathlib import Path
+from analysis.evidence_builder import build_evidence
+
+def main():
+    root = Path(__file__).resolve().parents[2]
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--pose', type=Path, default=root/'outputs/pose_data.json')
+    parser.add_argument('--tracking', type=Path, default=root/'outputs/hybrid/barbell_tracking.json')
+    parser.add_argument('--output', type=Path, default=root/'outputs/evidence.json')
+    args = parser.parse_args()
+    evidence = build_evidence(json.loads(args.pose.read_text(encoding='utf-8')), json.loads(args.tracking.read_text(encoding='utf-8')))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(evidence, indent=2, allow_nan=False), encoding='utf-8')
+    print(f"Repetitions: {evidence['repetition_count']}")
+    for warning in evidence['warnings']: print('WARNING:',warning)
+    for r in evidence['repetitions']:
+        print(f"Rep {r['rep_id']}: plate coverage {r['quality']['plate_coverage']:.2%}; missing frames {r['quality']['unavailable_plate_frames']}")
+    print('Saved:',args.output)
+
+if __name__ == '__main__': main()
+
+
+========== scripts/test_temporal.py ==========
+
+import json
+
+from pathlib import Path
+
+from analysis.temporal_analysis import analyze_temporal
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main():
+
+    out = ROOT / "outputs"
+
+    pose = json.loads(
+        (out / "pose_data.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    evidence = json.loads(
+        (out / "evidence.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    result = analyze_temporal(
+        pose,
+        evidence
+    )
+
+    for rep in result["repetitions"]:
+
+        print(
+            "Repetition",
+            rep["rep_id"]
+        )
+
+        print(
+            json.dumps(
+                rep["temporal"],
+                indent=2,
+                allow_nan=False
+            )
+        )
+
+    path = out / "evidence_enriched.json"
+
+    path.write_text(
+        json.dumps(
+            result,
+            indent=2,
+            allow_nan=False
+        ),
+        encoding="utf-8"
+    )
+
+    print("Saved:", path)
+
+
+if __name__ == "__main__":
+    main()
+
+========== scripts/test_keyframes.py ==========
+
+import time
+from pathlib import Path
+
+from analysis.keyframe_extractor import KeyframeExtractor
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+VIDEO_PATH = (
+    PROJECT_ROOT / "data" / "squat.mp4"
+)
+
+EVIDENCE_PATH = (
+    PROJECT_ROOT
+    / "outputs"
+    / "evidence_enriched.json"
+)
+
+OUTPUT_DIR = (
+    PROJECT_ROOT
+    / "outputs"
+    / "keyframes"
+)
+
+
+def main():
+
+    extractor = KeyframeExtractor(
+        video_path=VIDEO_PATH,
+        evidence_path=EVIDENCE_PATH,
+        output_dir=OUTPUT_DIR,
+        jpeg_quality=95,
+    )
+
+    start = time.perf_counter()
+
+    manifest = extractor.extract()
+
+    elapsed = time.perf_counter() - start
+
+    print("\n--- Video Metadata ---")
+
+    print(
+        "Resolution:",
+        manifest["video"]["width"],
+        "x",
+        manifest["video"]["height"],
+    )
+
+    print(
+        "FPS:",
+        manifest["video"]["fps"],
+    )
+
+    print(
+        "Reported frame count:",
+        manifest["video"]["reported_frame_count"],
+    )
+
+    for warning in manifest["video"]["warnings"]:
+
+        print("WARNING:", warning)
+
+    print("\n--- Extraction Summary ---")
+
+    print(
+        "Requested references:",
+        manifest["requested_references"],
+    )
+
+    print(
+        "Unique requested frames:",
+        manifest["unique_requested_frames"],
+    )
+
+    print(
+        "Extracted frames:",
+        manifest["extracted_frames"],
+    )
+
+    print(
+        "Missing frames:",
+        manifest["missing_frames"],
+    )
+
+    print(
+        "Total image size:",
+        round(
+            manifest["total_image_bytes"] / 1024,
+            2,
+        ),
+        "KB",
+    )
+
+    print(
+        "Extraction time:",
+        round(elapsed, 3),
+        "seconds",
+    )
+
+    for rep_id, repetition in (
+        manifest["repetitions"].items()
+    ):
+
+        print("\n" + "=" * 60)
+
+        print(f"REPETITION {rep_id}")
+
+        print("=" * 60)
+
+        for phase, image in (
+            repetition["phases"].items()
+        ):
+
+            print(
+                f"{phase:25s}",
+                f"Frame: {image['frame_id']:4d}",
+                f"Time: {image['timestamp_ms'] / 1000:.3f}s",
+                f"Available: {image['available']}",
+            )
+
+        print("\n--- Criterion Image Retrieval ---")
+
+        for criterion, images in (
+            repetition["criterion_images"].items()
+        ):
+
+            print(
+                f"{criterion:25s}",
+                f"{len(images)} image references",
+            )
+
+    print("\n--- Validation ---")
+
+    assert (
+        manifest["extracted_frames"]
+        == manifest["unique_requested_frames"]
+    ), "Some requested frames were not extracted"
+
+    assert not manifest["missing_frames"]
+
+    for image in manifest["images"]:
+
+        image_path = (
+            OUTPUT_DIR / image["image_path"]
+        )
+
+        assert image_path.is_file(), (
+            f"Missing image: {image_path}"
+        )
+
+        assert image_path.stat().st_size > 0
+
+    print("All requested images are available.")
+
+    print(
+        "Manifest:",
+        OUTPUT_DIR / "manifest.json",
+    )
+
+    print("\nKeyframe extraction completed successfully.")
+
+
+if __name__ == "__main__":
+
+    main()
+
+========== scripts/test_context_builder.py ==========
+
+import json
+import time
+import argparse
+from pathlib import Path
+
+from agent.context_builder import ContextBuilder
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+OUTPUT_DIR = (
+    PROJECT_ROOT / "outputs" / "contexts"
+)
+
+
+def validate_context(context):
+
+    criteria = context["criteria"]
+
+    image_ids = {
+        image["frame_id"]
+        for image in context["image_registry"]
+    }
+
+    chunk_ids = {
+        chunk["chunk_id"]
+        for chunk in context["document_registry"]
+    }
+
+    assert len(criteria) == (
+        context["skill"]["criteria_count"]
+    )
+
+    assert len(image_ids) == len(
+        context["image_registry"]
+    )
+
+    assert len(chunk_ids) == len(
+        context["document_registry"]
+    )
+
+    criterion_ids = {
+        criterion["criterion_id"]
+        for criterion in criteria
+    }
+
+    assert len(criterion_ids) == len(criteria)
+
+    for criterion in criteria:
+
+        assert criterion["rep_id"] == context["rep_id"]
+
+        assert (
+            criterion["deterministic_assessment"]["rep_id"]
+            == context["rep_id"]
+        )
+
+        assert (
+            criterion["deterministic_assessment"][
+                "criterion_id"
+            ]
+            == criterion["criterion_id"]
+        )
+
+        for frame_id in (
+            criterion["visual_evidence"]["frame_ids"]
+        ):
+
+            assert frame_id in image_ids, (
+                f"Unknown frame: {frame_id}"
+            )
+
+        for reference in (
+            criterion["document_evidence"][
+                "chunk_references"
+            ]
+        ):
+
+            assert reference["chunk_id"] in chunk_ids
+
+    return True
+
+
+def main():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--mode",
+        choices=[
+            "none",
+            "structured",
+            "semantic",
+            "hybrid",
+        ],
+        default="hybrid",
+    )
+
+    parser.add_argument(
+        "--top-k",
+        type=int,
+        default=3,
+    )
+
+    args = parser.parse_args()
+
+    OUTPUT_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    print("\n--- Initializing Context Builder ---")
+
+    start = time.perf_counter()
+
+    builder = ContextBuilder(
+        retrieval_mode=args.mode,
+        top_k=args.top_k,
+    )
+
+    initialization_time = (
+        time.perf_counter() - start
+    )
+
+    print("Retrieval mode:", args.mode)
+
+    print("Top K:", args.top_k)
+
+    print(
+        "Initialization time:",
+        round(initialization_time, 3),
+        "seconds",
+    )
+
+    print("\n--- Building Contexts ---")
+
+    start = time.perf_counter()
+
+    contexts = builder.build_all_contexts()
+
+    context_build_time = (
+        time.perf_counter() - start
+    )
+
+    for context in contexts:
+
+        rep_id = context["rep_id"]
+
+        print("\n" + "=" * 65)
+
+        print(f"REPETITION {rep_id}")
+
+        print("=" * 65)
+
+        stats = context["context_statistics"]
+
+        for key, value in stats.items():
+
+            print(f"{key:30s}: {value}")
+
+        print("\n--- Criterion Contexts ---")
+
+        for criterion in context["criteria"]:
+
+            criterion_id = criterion["criterion_id"]
+
+            frame_ids = (
+                criterion["visual_evidence"]["frame_ids"]
+            )
+
+            document_references = (
+                criterion["document_evidence"][
+                    "chunk_references"
+                ]
+            )
+
+            assessability = (
+                criterion["deterministic_assessment"][
+                    "assessability"
+                ]
+            )
+
+            print(f"\nCriterion: {criterion_id}")
+
+            print(
+                "  Assessability:",
+                assessability,
+            )
+
+            print(
+                "  Visual frames:",
+                frame_ids,
+            )
+
+            print(
+                "  Document chunks:",
+                [
+                    reference["chunk_id"]
+
+                    for reference in document_references
+                ],
+            )
+
+        validate_context(context)
+
+        output_path = (
+            OUTPUT_DIR
+            / f"rep_{rep_id:03d}_{args.mode}.json"
+        )
+
+        with output_path.open(
+            "w",
+            encoding="utf-8",
+        ) as file:
+
+            json.dump(
+                context,
+                file,
+                indent=2,
+                allow_nan=False,
+            )
+
+        print("\nContext validation: PASSED")
+
+        print("Saved:", output_path)
+
+        print(
+            "Context JSON size:",
+            round(
+                output_path.stat().st_size / 1024,
+                2,
+            ),
+            "KB",
+        )
+
+    print("\n--- Final Summary ---")
+
+    print(
+        "Repetition contexts:",
+        len(contexts),
+    )
+
+    print(
+        "Total unique images across repetitions:",
+        len({
+            image["frame_id"]
+
+            for context in contexts
+
+            for image in context["image_registry"]
+        }),
+    )
+
+    print(
+        "Cached criteria:",
+        len(builder.document_cache),
+    )
+
+    print(
+        "Context building time:",
+        round(context_build_time, 3),
+        "seconds",
+    )
+
+    print(
+        "Total time:",
+        round(
+            initialization_time
+            + context_build_time,
+            3,
+        ),
+        "seconds",
+    )
+
+    print(
+        "\nAll contexts built successfully."
+    )
+
+
+if __name__ == "__main__":
+
+    main()
